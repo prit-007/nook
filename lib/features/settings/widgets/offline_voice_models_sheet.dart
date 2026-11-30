@@ -32,13 +32,18 @@ class _OfflineVoiceModelsSheetState
   }
 
   Future<void> _load() async {
-    final mgr = ref.read(offlineVoiceModelManagerProvider);
-    final models = await mgr.listModels();
-    if (!mounted) return;
-    setState(() {
-      _models = models;
-      _loading = false;
-    });
+    try {
+      final mgr = ref.read(offlineVoiceModelManagerProvider);
+      final models = await mgr.listModels();
+      if (!mounted) return;
+      setState(() {
+        _models = models;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+    }
   }
 
   Future<void> _importModel() async {

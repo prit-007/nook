@@ -56,6 +56,48 @@ Node insertBlockNode(EditorState editorState, Node node) {
   return editorState.getNodeAtPath(insertPath) ?? node;
 }
 
+bool _isMediaBlockType(String type) =>
+    type == ImageBlockKeys.type || type == DoodleBlockKeys.type;
+
+/// Inserts a media block ([ImageBlockKeys.type] or [DoodleBlockKeys.type]) and
+/// guarantees editable [ParagraphBlockKeys.type] blocks exist before, between,
+/// and after consecutive media blocks, placing the cursor in the trailing
+/// paragraph so users can type freely around multiple images.
+Node insertMediaBlockWithCursor(EditorState editorState, Node mediaNode) {
+  final inserted = insertBlockNode(editorState, mediaNode);
+  final root = editorState.document.root;
+  var idx = root.children.indexOf(inserted);
+  if (idx < 0) return inserted;
+
+  // Ensure a paragraph exists before the first media block or between
+  // consecutive media blocks.
+  if (idx == 0 || _isMediaBlockType(root.children[idx - 1].type)) {
+    final txBefore = editorState.transaction;
+    txBefore.insertNode([idx], paragraphNode());
+    editorState.apply(txBefore);
+    idx += 1;
+  }
+
+  // Ensure a paragraph exists immediately after the media block.
+  final childrenAfter = editorState.document.root.children;
+  final needsTrailing = idx + 1 >= childrenAfter.length ||
+      childrenAfter[idx + 1].type != ParagraphBlockKeys.type;
+  final trailingPath = [idx + 1];
+  if (needsTrailing) {
+    final txAfter = editorState.transaction;
+    txAfter
+      ..insertNode(trailingPath, paragraphNode())
+      ..afterSelection = Selection.collapsed(Position(path: trailingPath));
+    editorState.apply(txAfter);
+  } else {
+    editorState.updateSelectionWithReason(
+      Selection.collapsed(Position(path: trailingPath)),
+    );
+  }
+
+  return editorState.getNodeAtPath([idx]) ?? inserted;
+}
+
 /// The main content body of the note editor.
 ///
 /// Handles checklist notes vs standard node document notes, paper background
@@ -278,6 +320,7 @@ class _EditorBodyState extends State<EditorBody> {
           onInsertDoodle: widget.onInsertDoodle,
           onInsertImage: widget.onInsertImage,
           onInsertNoteLink: widget.onInsertNoteLink,
+          onDictateVoice: widget.onDictateVoice,
         ),
         child: childWidget,
       );

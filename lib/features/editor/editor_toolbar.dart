@@ -468,6 +468,7 @@ List<MobileToolbarItem> buildMobileToolbarItems({
   required VoidCallback onInsertDoodle,
   VoidCallback? onInsertImage,
   VoidCallback? onInsertNoteLink,
+  VoidCallback? onDictateVoice,
   VoidCallback? onUndo,
   VoidCallback? onRedo,
 }) {
@@ -495,6 +496,30 @@ List<MobileToolbarItem> buildMobileToolbarItems({
     todoListMobileToolbarItem,
     // 5. Note Hyperlink / URL picker
     linkMobileToolbarItem,
+    // 5b. Dedicated Nook Note Link picker
+    if (onInsertNoteLink != null)
+      MobileToolbarItem.action(
+        itemIconBuilder: (context, editorState, _) => HugeIcon(
+          icon: HugeIcons.strokeRoundedLink01,
+          size: 20,
+          color: MobileToolbarTheme.of(context).iconColor,
+        ),
+        actionHandler: (context, editorState) {
+          unawaited(Future<void>.microtask(onInsertNoteLink));
+        },
+      ),
+    // 5c. Voice dictation trigger
+    if (onDictateVoice != null)
+      MobileToolbarItem.action(
+        itemIconBuilder: (context, editorState, _) => HugeIcon(
+          icon: HugeIcons.strokeRoundedMic01,
+          size: 20,
+          color: MobileToolbarTheme.of(context).iconColor,
+        ),
+        actionHandler: (context, editorState) {
+          unawaited(Future<void>.microtask(onDictateVoice));
+        },
+      ),
     // 6. Doodle canvas action
     MobileToolbarItem.action(
       itemIconBuilder: (context, editorState, _) => HugeIcon(

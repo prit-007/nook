@@ -264,17 +264,9 @@ class _DockItemState extends State<_DockItem> {
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    AnimatedContainer(
-                      duration: _selectionDuration,
-                      curve: AppMotion.emphasizedDecelerate,
+                    Padding(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: widget.isSelected
-                            ? scheme.primary.withValues(alpha: 0.15)
-                            : Colors.transparent,
-                        borderRadius: context.tokens.borderRadiusPill,
-                      ),
                       child: AnimatedSwitcher(
                         duration: _iconSwapDuration,
                         switchInCurve: AppMotion.emphasizedDecelerate,
