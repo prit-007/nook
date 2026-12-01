@@ -226,6 +226,7 @@ class SettingsScreen extends ConsumerWidget {
                   HapticFeedback.lightImpact();
                   showModalBottomSheet<void>(
                     context: context,
+                    useRootNavigator: true,
                     useSafeArea: true,
                     showDragHandle: true,
                     builder: (_) => const OfflineVoiceModelsSheet(),
@@ -409,26 +410,34 @@ class _SettingsTile extends StatelessWidget {
               ),
               const SizedBox(width: 16),
               Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (value != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        value!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              if (value != null)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Text(
-                    value!,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
+              const SizedBox(width: 8),
               if (trailing != null)
                 trailing!
               else if (onTap != null)

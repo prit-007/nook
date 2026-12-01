@@ -15,6 +15,7 @@ import '../../core/widgets/animated_squircle.dart';
 import '../importers/import_dialog.dart';
 import '../security/recovery_key_dialog.dart';
 import '../security/vault_password_dialog.dart';
+import '../settings/widgets/mihon_theme_card.dart';
 
 /// Multi-page onboarding flow.
 /// Page 1: Welcome (prompt #1)
@@ -275,6 +276,27 @@ class _WelcomePage extends StatelessWidget {
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      HugeIcon(
+                        icon: HugeIcons.strokeRoundedArrowLeftRight,
+                        size: 16,
+                        color: scheme.primary,
+                      ),
+                      Text(
+                        'Swipe left or right to explore',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: scheme.primary,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -581,7 +603,7 @@ class _VibePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Column(
         children: [
@@ -602,48 +624,25 @@ class _VibePage extends StatelessWidget {
           ),
           const SizedBox(height: 32),
 
-          // Color swatches
+          // Theme cards (same MihonThemeCard widget as Appearance Settings)
           SizedBox(
-            height: 64,
+            height: 216,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: NookColors.seeds.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              separatorBuilder: (_, __) => const SizedBox(width: 14),
               itemBuilder: (context, index) {
-                final color = NookColors.seeds[index];
-                final isSelected = index == selectedIndex;
-                return GestureDetector(
+                final mode = Theme.of(context).brightness == Brightness.dark
+                    ? ThemeMode.dark
+                    : ThemeMode.light;
+                return MihonThemeCard(
+                  seed: NookColors.seeds[index],
+                  name: NookColors.seedNames[index],
+                  subtitle: NookColors.seedDescriptions[index],
+                  isSelected: index == selectedIndex,
+                  themeMode: mode,
+                  amoledDark: false,
                   onTap: () => onSeedChanged(index),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: color,
-                      border: isSelected
-                          ? Border.all(color: scheme.onSurface, width: 3)
-                          : null,
-                      boxShadow: isSelected
-                          ? [
-                              BoxShadow(
-                                color: color.withValues(alpha: 0.4),
-                                blurRadius: 12,
-                                spreadRadius: 2,
-                              ),
-                            ]
-                          : null,
-                    ),
-                    child: isSelected
-                        ? HugeIcon(
-                            icon: HugeIcons.strokeRoundedCheckmarkCircle01,
-                            color: color.computeLuminance() > 0.5
-                                ? Colors.black87
-                                : Colors.white,
-                            size: 24,
-                          )
-                        : null,
-                  ),
                 );
               },
             ),

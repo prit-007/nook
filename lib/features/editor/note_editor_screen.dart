@@ -49,7 +49,7 @@ import 'widgets/backlinks_panel.dart';
 import 'widgets/editor_outline.dart';
 
 export 'editor_autosave.dart';
-export 'editor_body.dart' show insertBlockNode;
+export 'editor_body.dart' show insertBlockNode, insertMediaBlockWithCursor;
 export 'editor_sheets.dart'
     show NoteExportCapture, ExportPreviewSheet, showPaperStyleSheet;
 export 'editor_title.dart' show ResponsiveEditorAppBar;
@@ -450,10 +450,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     if (result == null || !mounted) return;
 
     final node = imageNode(url: result.filePath);
-    insertBlockNode(_editorState!, node);
-
-    final pNode = paragraphNode();
-    insertBlockNode(_editorState!, pNode);
+    insertMediaBlockWithCursor(_editorState!, node);
 
     _autosaveController.markDirty();
     _autosaveController.scheduleAutosave(onSave: _save);
