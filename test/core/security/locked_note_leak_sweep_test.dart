@@ -74,6 +74,8 @@ class _RecordingReminderScheduler implements ReminderScheduler {
   }
 }
 
+DateTime _fixedTestClock() => DateTime(2026, 12, 1, 12, 0);
+
 void main() {
   group('Locked-note leak sweep (Phase 1.2)', () {
     test('1 & 9. FTS index and SearchRepository exclude locked notes',
@@ -205,7 +207,11 @@ void main() {
       addTearDown(db.close);
       final noteRepo = NoteRepository(db);
       final scheduler = _RecordingReminderScheduler();
-      final reminderRepo = ReminderRepository(db, scheduler: scheduler);
+      final reminderRepo = ReminderRepository(
+        db,
+        scheduler: scheduler,
+        clock: _fixedTestClock,
+      );
 
       final note = await noteRepo.createNote(
         title: 'Secret Medical Result',
@@ -217,7 +223,7 @@ void main() {
       await reminderRepo.create(
         noteId: note.id,
         title: 'Secret Medical Result',
-        fireAt: DateTime(2026, 12, 1, 9, 0),
+        fireAt: _fixedTestClock().add(const Duration(hours: 1)),
       );
 
       expect(scheduler.lastTitle, isNot(contains('Medical')));

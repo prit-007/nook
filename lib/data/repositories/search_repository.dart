@@ -189,11 +189,11 @@ class SearchRepository {
     }
     if (beforeDate != null) {
       candidates =
-          candidates.where((n) => n.updatedAt.isBefore(beforeDate!)).toList();
+          candidates.where((n) => n.createdAt.isBefore(beforeDate!)).toList();
     }
     if (afterDate != null) {
       candidates =
-          candidates.where((n) => !n.updatedAt.isBefore(afterDate!)).toList();
+          candidates.where((n) => !n.createdAt.isBefore(afterDate!)).toList();
     }
 
     if (notebookFilter != null && candidates.isNotEmpty) {
