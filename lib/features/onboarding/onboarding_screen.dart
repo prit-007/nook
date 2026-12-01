@@ -278,15 +278,16 @@ class _WelcomePage extends StatelessWidget {
                         ),
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 6,
+                    runSpacing: 4,
                     children: [
                       HugeIcon(
                         icon: HugeIcons.strokeRoundedArrowLeftRight,
                         size: 16,
                         color: scheme.primary,
                       ),
-                      const SizedBox(width: 6),
                       Text(
                         'Swipe left or right to explore',
                         style: TextStyle(
