@@ -23,6 +23,9 @@ class _FakeChecker implements UpdateChecker {
   final GithubRelease? release;
 
   @override
+  bool get offlineMode => false;
+
+  @override
   Future<GithubRelease?> fetchLatestRelease({
     String owner = UpdateChecker.defaultOwner,
     String repo = UpdateChecker.defaultRepo,

@@ -18,7 +18,7 @@ void main() {
       final harness = await createTempFileTestDatabase();
       addTearDown(harness.dispose);
 
-      expect(harness.db.schemaVersion, 12);
+      expect(harness.db.schemaVersion, 13);
       expect(harness.file.existsSync(), isTrue);
     });
 

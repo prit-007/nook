@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home-screen widget palette (dark). Mirrors the light palette so the
+         widget stays readable on dark home screens. -->
+    <color name="nook_widget_bg">#B31A1A20</color>
+    <color name="nook_widget_action_bg">#33CFBCFF</color>
+    <color name="nook_widget_on_surface">#E6E1E5</color>
+    <color name="nook_widget_on_surface_variant">#CAC4D0</color>
+    <color name="nook_widget_accent">#CFBCFF</color>
+    <color name="nook_widget_divider">#33CAC4D0</color>
+
+    <!-- Per-type icon tints (dark) -->
+    <color name="nook_widget_icon_text">#F2C14E</color>
+    <color name="nook_widget_icon_task">#7BD8A6</color>
+    <color name="nook_widget_icon_doodle">#D2B4E8</color>
+    <color name="nook_widget_icon_voice">#F2B8D0</color>
+    <color name="nook_widget_icon_reminder">#9CCAFF</color>
+</resources>

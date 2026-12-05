@@ -6,6 +6,10 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>
+    <!-- Re-arm scheduled reminder notifications after a reboot or app update -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Voice notes: microphone capture for audio attachments -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <!-- Wi-Fi Direct (Quick Share-style cross-network sync) -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
@@ -39,7 +43,52 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Share target: text or images shared from other apps land in a
+                 new Nook note. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="image/*"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="image/*"/>
+            </intent-filter>
+            <!-- Deep links: nook://note/<id> and nook://capture?type=... -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="nook"/>
+            </intent-filter>
         </activity>
+
+        <!-- Floating quick-write card. Translucent so it floats over the home
+             screen instead of launching the full app. -->
+        <activity
+            android:name=".QuickCaptureActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=".capture"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@style/NookCaptureTheme"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data
+                android:name="io.flutter.embedding.android.NormalTheme"
+                android:resource="@style/NookCaptureTheme" />
+            <meta-data
+                android:name="io.flutter.embedding.android.LaunchTheme"
+                android:resource="@style/NookCaptureTheme" />
+        </activity>
+
         <!-- Home screen pinned notes + quick capture widget -->
         <receiver
             android:name=".NookWidgetProvider"
@@ -51,6 +100,62 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/nook_widget_info" />
         </receiver>
+
+        <!-- Widget configuration: pick the note shown on the home screen -->
+        <activity
+            android:name=".NookWidgetConfigActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.DeviceDefault.Light.DarkActionBar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- Scrollable, read-only body of the widget -->
+        <service
+            android:name=".NookWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <!-- Quick-settings tile: capture a thought without opening the app -->
+        <service
+            android:name=".NookQuickTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_widget_note"
+            android:label="@string/nook_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="false" />
+        </service>
+
+        <!-- Scheduled reminder notifications. The plugin stores the pending
+             notifications and re-arms them after a reboot or an app update. -->
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver"
+            android:exported="false" />
+
+        <!-- Long-press the launcher icon for one-tap capture shortcuts -->
+        <meta-data
+            android:name="android.app.shortcuts"
+            android:resource="@xml/nook_shortcuts" />
+
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

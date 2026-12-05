@@ -42,8 +42,11 @@ class GithubRelease {
 /// published version. Pure Dart + [http.Client] so it works on every platform
 /// and is trivial to fake in tests.
 class UpdateChecker {
-  UpdateChecker({http.Client? client, String? baseUrl})
-      : _client = client ?? http.Client(),
+  UpdateChecker({
+    http.Client? client,
+    String? baseUrl,
+    this.offlineMode = false,
+  })  : _client = client ?? http.Client(),
         _baseUrl = baseUrl ?? 'https://api.github.com';
 
   static const defaultOwner = 'prit-007';
@@ -51,6 +54,7 @@ class UpdateChecker {
 
   final http.Client _client;
   final String _baseUrl;
+  final bool offlineMode;
 
   /// Fetches the most recent non-draft release. Returns `null` when the repo
   /// has no releases yet. Throws [UpdateCheckException] on transport or parse
@@ -59,6 +63,11 @@ class UpdateChecker {
     String owner = defaultOwner,
     String repo = defaultRepo,
   }) async {
+    if (offlineMode) {
+      throw const UpdateCheckException(
+        'Offline mode is enabled. Disable offline mode to check for updates.',
+      );
+    }
     final uri = Uri.parse('$_baseUrl/repos/$owner/$repo/releases?per_page=10');
     final http.Response response;
     try {

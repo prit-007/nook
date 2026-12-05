@@ -26,7 +26,7 @@ void main() {
     });
 
     test('schema version is 12', () {
-      expect(db.schemaVersion, 12);
+      expect(db.schemaVersion, 13);
     });
 
     test('migrates v10 database to v11 preserving notebooks with parentId=null',
@@ -51,7 +51,7 @@ void main() {
         await rawDb.close();
 
         final migrated = AppDatabase(NativeDatabase(File(dbPath)));
-        expect(migrated.schemaVersion, 12);
+        expect(migrated.schemaVersion, 13);
         final row = await (migrated.select(migrated.notebooks)
               ..where((t) => t.id.equals('nb-v10')))
             .getSingle();
@@ -134,7 +134,7 @@ void main() {
 
         // Migrate to v11
         final migrated = AppDatabase(NativeDatabase(File(dbPath)));
-        expect(migrated.schemaVersion, 12);
+        expect(migrated.schemaVersion, 13);
         final row = await (migrated.select(migrated.notes)
               ..where((t) => t.id.equals('n-v3')))
             .getSingle();
@@ -176,7 +176,7 @@ void main() {
 
         // Open and run migration
         final migrated = AppDatabase(NativeDatabase(File(dbPath)));
-        expect(migrated.schemaVersion, 12);
+        expect(migrated.schemaVersion, 13);
         await migrated.close();
 
         // Verify backup is intact

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nook_widget_description">Capture a thought and see your recent notes without opening Nook.</string>
+    <string name="nook_widget_recent">Recent</string>
+    <string name="nook_widget_empty">Nothing yet. Tap the pen to capture a thought.</string>
+    <string name="nook_widget_capture_note">New note</string>
+    <string name="nook_widget_capture_task">New task list</string>
+    <string name="nook_widget_capture_doodle">New sketch</string>
+    <string name="nook_widget_capture_voice">New voice note</string>
+    <string name="nook_widget_capture_reminder">New reminder</string>
+    <string name="nook_widget_open_item">Open</string>
+    <string name="nook_widget_open">Open</string>
+    <string name="nook_widget_no_note">No note selected</string>
+    <string name="nook_widget_config_title">Pin a note to your home screen</string>
+    <string name="nook_widget_config_subtitle">Pick the note Nook should show. It stays read-only, and one tap opens it in the app.</string>
+    <string name="nook_widget_config_skip">Skip for now</string>
+
+    <string name="nook_shortcut_note">New note</string>
+    <string name="nook_shortcut_note_long">Write a new note</string>
+    <string name="nook_shortcut_task">New task list</string>
+    <string name="nook_shortcut_task_long">Start a checklist</string>
+    <string name="nook_shortcut_doodle">New sketch</string>
+    <string name="nook_shortcut_doodle_long">Open the drawing canvas</string>
+    <string name="nook_shortcut_voice">Voice note</string>
+    <string name="nook_shortcut_voice_long">Record a voice note</string>
+    <string name="nook_shortcut_reminder">New reminder</string>
+    <string name="nook_shortcut_reminder_long">Set a reminder</string>
+
+    <string name="nook_tile_label">Quick add</string>
+</resources>
