@@ -23,6 +23,7 @@ import 'package:drift/native.dart';
 
 import 'app.dart';
 import 'core/platform/global_hotkeys.dart';
+import 'core/platform/quick_capture_service.dart';
 import 'core/platform/system_tray.dart';
 import 'core/providers/biometric_provider.dart';
 import 'core/providers/database_provider.dart';
@@ -37,6 +38,7 @@ import 'core/providers/voice_preference_provider.dart';
 import 'core/security/dek_manager.dart';
 import 'data/database.dart';
 import 'data/repositories/trash_auto_purger.dart';
+import 'features/quick_capture/quick_capture_app.dart';
 import 'features/quick_note/quick_note_overlay.dart';
 import 'features/security/vault_db_gate_screen.dart';
 
@@ -66,6 +68,7 @@ Future<void> main() async {
     NavigationPreference.isOnboardingCompleted(),
     TrashRetentionPreference.load(),
     VoicePreference.load(),
+    QuickCaptureLaunchArgs.tryRead(),
   ]);
 
   final themePref = results[0] as ThemePreference;
@@ -77,6 +80,7 @@ Future<void> main() async {
   final onboardingCompleted = results[6] as bool;
   final trashRetentionPref = results[7] as TrashRetentionPreference;
   final voicePref = results[8] as VoicePreference;
+  final quickCaptureArgs = results[9] as QuickCaptureLaunchArgs?;
 
   // If onboarding hasn't been completed, force the initial route to onboarding.
   if (!onboardingCompleted) {
@@ -107,6 +111,7 @@ Future<void> main() async {
         navigationPreference: navigationPreference,
         trashRetentionPref: trashRetentionPref,
         voicePref: voicePref,
+        quickCaptureArgs: quickCaptureArgs,
       ),
     );
     return;
@@ -131,6 +136,7 @@ Future<void> main() async {
     navigationPreference: navigationPreference,
     trashRetentionPref: trashRetentionPref,
     voicePref: voicePref,
+    quickCaptureArgs: quickCaptureArgs,
   );
 }
 
@@ -144,7 +150,28 @@ void _launchMainApp({
   required NavigationPreference navigationPreference,
   required TrashRetentionPreference trashRetentionPref,
   required VoicePreference voicePref,
+  QuickCaptureLaunchArgs? quickCaptureArgs,
 }) {
+  if (quickCaptureArgs != null) {
+    runApp(
+      ProviderScope(
+        overrides: [
+          themePreferenceProvider.overrideWith((ref) => themePref),
+          biometricGateProvider.overrideWith((ref) => biometricGate),
+          screenshotBlockerProvider.overrideWith((ref) => screenshotBlocker),
+          pinProvider.overrideWith((ref) => pinProv),
+          vaultPasswordProvider.overrideWith((ref) => vaultProv),
+          trashRetentionProvider.overrideWith((ref) => trashRetentionPref),
+          voicePreferenceProvider.overrideWith((ref) => voicePref),
+          navigationPreferenceProvider
+              .overrideWith((ref) => navigationPreference),
+          databaseProvider.overrideWith((ref) => db),
+        ],
+        child: QuickCaptureApp(args: quickCaptureArgs),
+      ),
+    );
+    return;
+  }
   // Soft-deleted items older than the retention window are purged on cold
   // start so the Bin matches the "auto-deletes after N days" promise.
   // Failures are logged — never block app startup on a purge error.
@@ -228,6 +255,7 @@ class _VaultGateBootApp extends StatelessWidget {
     required this.navigationPreference,
     required this.trashRetentionPref,
     required this.voicePref,
+    this.quickCaptureArgs,
   });
 
   final DekManager dekManager;
@@ -240,6 +268,7 @@ class _VaultGateBootApp extends StatelessWidget {
   final NavigationPreference navigationPreference;
   final TrashRetentionPreference trashRetentionPref;
   final VoicePreference voicePref;
+  final QuickCaptureLaunchArgs? quickCaptureArgs;
 
   @override
   Widget build(BuildContext context) {
@@ -277,6 +306,7 @@ class _VaultGateBootApp extends StatelessWidget {
             navigationPreference: navigationPreference,
             trashRetentionPref: trashRetentionPref,
             voicePref: voicePref,
+            quickCaptureArgs: quickCaptureArgs,
           );
         },
       ),

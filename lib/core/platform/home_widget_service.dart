@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
 
 import '../../data/database.dart';
+import '../../data/tables/notes.dart';
+import 'widget_note_preview.dart';
 
 /// Abstraction over `package:home_widget` for unit testing.
 abstract class HomeWidgetBridge {
@@ -13,6 +15,7 @@ abstract class HomeWidgetBridge {
       {String? name, String? androidName, String? iOSName});
   Future<Uri?> initiallyLaunchedFromHomeWidget();
   Stream<Uri?> get widgetClicked;
+  Future<T?> getWidgetData<T>(String id, {T? defaultValue});
 }
 
 class DefaultHomeWidgetBridge implements HomeWidgetBridge {
@@ -40,16 +43,51 @@ class DefaultHomeWidgetBridge implements HomeWidgetBridge {
 
   @override
   Stream<Uri?> get widgetClicked => HomeWidget.widgetClicked;
+
+  @override
+  Future<T?> getWidgetData<T>(String id, {T? defaultValue}) =>
+      HomeWidget.getWidgetData<T>(id, defaultValue: defaultValue);
 }
 
-/// Syncs pinned non-locked notes and quick-capture deep links to OS home
-/// screen widgets (Android AppWidget / iOS WidgetKit).
+/// Data key names shared with the native widget code. They must stay in sync
+/// with `NookWidgetContract.kt`.
+class HomeWidgetKeys {
+  const HomeWidgetKeys._();
+
+  /// JSON array of selectable notes: `{id, title, type, subtitle}`.
+  static const String noteIndex = 'nook_widget_note_index_json';
+
+  /// JSON object mapping note id → list of blocks.
+  static const String blocksByNote = 'nook_widget_blocks_map_json';
+
+  /// Id of the note the widget renders.
+  static const String selectedNoteId = 'nook_widget_selected_note_id';
+
+  /// Title of the note the widget renders.
+  static const String selectedNoteTitle = 'nook_widget_selected_note_title';
+
+  /// Legacy summary of pinned notes (kept for older builds).
+  static const String pinnedSummary = 'pinned_summary';
+  static const String pinnedCount = 'pinned_count';
+  static const String pinnedNotes = 'pinned_notes_json';
+}
+
+/// Syncs the home-screen widget with the user's notes.
+///
+/// The widget shows a read-only, scrollable view of one selected note plus a
+/// row of one-tap capture buttons. This service publishes:
+///  - the list of notes the user can pin to the widget,
+///  - the rendered blocks of the most recent notes,
+///  - which note is currently selected.
 class HomeWidgetService {
   HomeWidgetService({HomeWidgetBridge? bridge})
       : _bridge = bridge ?? const DefaultHomeWidgetBridge();
 
   static const String androidProviderName = 'NookWidgetProvider';
   static const String iOSWidgetName = 'NookWidget';
+
+  /// How many notes get a rendered block preview.
+  static const int maxPreviewNotes = 12;
 
   final HomeWidgetBridge _bridge;
 
@@ -72,12 +110,13 @@ class HomeWidgetService {
 
     try {
       await _bridge.saveWidgetData<String>(
-        'pinned_notes_json',
+        HomeWidgetKeys.pinnedNotes,
         jsonEncode(pinned),
       );
-      await _bridge.saveWidgetData<int>('pinned_count', pinned.length);
+      await _bridge.saveWidgetData<int>(
+          HomeWidgetKeys.pinnedCount, pinned.length);
       await _bridge.saveWidgetData<String>(
-        'pinned_summary',
+        HomeWidgetKeys.pinnedSummary,
         pinned.isEmpty
             ? 'Tap + to capture a thought'
             : pinned.map((p) => '• ${p['title']}').join('\n'),
@@ -88,6 +127,87 @@ class HomeWidgetService {
       );
     } catch (_) {
       // Safe no-op on unsupported desktop/test platforms without widget host.
+    }
+  }
+
+  /// Publishes the note index and the rendered block previews used by the
+  /// widget, then refreshes the widget.
+  ///
+  /// [selectedNoteId] is the note the widget currently renders; when `null`
+  /// the previously chosen note is kept.
+  Future<void> syncWidgetContent({
+    required List<Note> notes,
+    String? selectedNoteId,
+    AppDatabase? database,
+  }) async {
+    if (kIsWeb) return;
+
+    final candidates = notes
+        .where((n) => !n.deleted && !n.archived && !n.locked)
+        .toList()
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+
+    try {
+      final index = candidates
+          .take(200)
+          .map(
+            (n) => {
+              'id': n.id,
+              'title': n.title.trim().isEmpty ? 'Untitled' : n.title.trim(),
+              'type': _typeKey(n.type),
+              'subtitle': _subtitleFor(n),
+            },
+          )
+          .toList();
+      await _bridge.saveWidgetData<String>(
+        HomeWidgetKeys.noteIndex,
+        jsonEncode(index),
+      );
+
+      final blocks = <String, dynamic>{};
+      if (database != null) {
+        const builder = WidgetNotePreviewBuilder();
+        for (final note in candidates.take(maxPreviewNotes)) {
+          final rendered = await builder.build(db: database, note: note);
+          if (rendered.isEmpty) continue;
+          blocks[note.id] = rendered.map((b) => b.toJson()).toList();
+        }
+      }
+      await _bridge.saveWidgetData<String>(
+        HomeWidgetKeys.blocksByNote,
+        jsonEncode(blocks),
+      );
+
+      final resolvedSelection = selectedNoteId ??
+          await _bridge.getWidgetData<String>(HomeWidgetKeys.selectedNoteId);
+      if (resolvedSelection != null && resolvedSelection.isNotEmpty) {
+        final title = candidates
+            .where((n) => n.id == resolvedSelection)
+            .map((n) => n.title.trim().isEmpty ? 'Untitled' : n.title.trim())
+            .firstOrNull;
+        if (title != null) {
+          await _bridge.saveWidgetData<String>(
+            HomeWidgetKeys.selectedNoteTitle,
+            title,
+          );
+        }
+      }
+
+      await _bridge.updateWidget(
+        androidName: androidProviderName,
+        iOSName: iOSWidgetName,
+      );
+    } catch (e) {
+      // Safe no-op on unsupported desktop/test platforms without widget host.
+    }
+  }
+
+  /// Returns the note id currently selected for the widget, if any.
+  Future<String?> selectedNoteId() async {
+    try {
+      return await _bridge.getWidgetData<String>(HomeWidgetKeys.selectedNoteId);
+    } catch (_) {
+      return null;
     }
   }
 
@@ -109,6 +229,27 @@ class HomeWidgetService {
       _bridge.initiallyLaunchedFromHomeWidget();
 
   Stream<Uri?> get widgetClicks => _bridge.widgetClicked;
+
+  static String _typeKey(NoteType type) => switch (type) {
+        NoteType.text => 'text',
+        NoteType.checklist => 'checklist',
+        NoteType.doodle => 'doodle',
+        NoteType.mixed => 'doodle',
+      };
+
+  static String _subtitleFor(Note note) {
+    final plain = (note.plainText ?? '').trim();
+    if (plain.isNotEmpty) {
+      final firstLine = plain.split('\n').first.trim();
+      if (firstLine.isNotEmpty) return firstLine;
+    }
+    return switch (note.type) {
+      NoteType.checklist => 'Checklist',
+      NoteType.doodle => 'Sketch',
+      NoteType.mixed => 'Note',
+      NoteType.text => 'Note',
+    };
+  }
 }
 
 final homeWidgetServiceProvider = Provider<HomeWidgetService>(

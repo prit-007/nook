@@ -28,7 +28,7 @@ class BulkExportResult {
   final BulkExportFormat format;
 }
 
-enum BulkExportFormat { markdown, html, pdf }
+enum BulkExportFormat { markdown, html, pdf, plainText }
 
 /// Attachment bytes loaded for export (file + optional doodle thumbnail).
 class ExportAttachment {
@@ -81,6 +81,26 @@ String _mimeForExtension(String ext) {
     default:
       return 'application/octet-stream';
   }
+}
+
+/// Renders a note as clean UTF-8 plain text (`.txt`).
+String renderNotePlainText(Note note, List<ChecklistItem> items) {
+  final buf = StringBuffer();
+  final title = note.title.trim();
+  if (title.isNotEmpty) {
+    buf.writeln(title);
+    buf.writeln('=' * title.length.clamp(3, 40));
+    buf.writeln();
+  }
+  if (note.type == NoteType.checklist && items.isNotEmpty) {
+    for (final item in items) {
+      buf.writeln('[${item.checked ? 'x' : ' '}] ${item.itemText}');
+    }
+  } else {
+    final plain = (note.plainText ?? '').trim();
+    if (plain.isNotEmpty) buf.writeln(plain);
+  }
+  return buf.toString();
 }
 
 /// Renders a note as human-readable Markdown.
@@ -300,21 +320,31 @@ class BulkExporter {
             att.attachment.id: 'attachments/${att.archiveName}',
         };
 
-        final content = format == BulkExportFormat.markdown
-            ? renderNoteMarkdown(
-                note,
-                items,
-                attachmentRefs: refs,
-                attachments: attachments,
-              )
-            : renderNoteHtml(
-                note,
-                items,
-                attachmentRefs: refs,
-                attachments: attachments,
-                embedAttachments: false,
-              );
-        final ext = format == BulkExportFormat.markdown ? 'md' : 'html';
+        final String content;
+        final String ext;
+        switch (format) {
+          case BulkExportFormat.markdown:
+            content = renderNoteMarkdown(
+              note,
+              items,
+              attachmentRefs: refs,
+              attachments: attachments,
+            );
+            ext = 'md';
+          case BulkExportFormat.plainText:
+            content = renderNotePlainText(note, items);
+            ext = 'txt';
+          case BulkExportFormat.html:
+          case BulkExportFormat.pdf:
+            content = renderNoteHtml(
+              note,
+              items,
+              attachmentRefs: refs,
+              attachments: attachments,
+              embedAttachments: false,
+            );
+            ext = 'html';
+        }
         archive.addFile(ArchiveFile.string('notes/$safeName.$ext', content));
 
         for (final att in attachments) {

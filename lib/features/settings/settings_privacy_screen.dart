@@ -86,9 +86,10 @@ class SettingsPrivacyScreen extends StatelessWidget {
                   subtitle:
                       'While the Sync screen is open, Nook advertises a short '
                       'beacon and accepts device-to-device transfers directly '
-                      'over your local Wi-Fi. No internet connection is used; '
-                      'nothing is routed through a server. Permissions: '
-                      'INTERNET, ACCESS_NETWORK_STATE, '
+                      'over your local Wi-Fi. No cloud server is used. '
+                      'The only optional outbound request is the manual '
+                      '"Check for updates" button (disabled in offline mode). '
+                      'Permissions: INTERNET, ACCESS_NETWORK_STATE, '
                       'CHANGE_WIFI_MULTICAST_STATE.',
                 ),
                 Divider(height: 1),

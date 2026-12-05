@@ -1,7 +1,7 @@
 name: nook
 description: "A private, local-first note-taking app. Your notes, your device, yours."
 publish_to: 'none'
-version: 1.0.0+20
+version: 1.1.0+21
 license: GPL-3.0
 
 # Select a SQLCipher build for the sqlite3 native-assets hook so that
@@ -110,6 +110,10 @@ dependencies:
   open_filex: ^4.7.0
   home_widget: ^0.10.0
   speech_to_text: ^7.5.0
+
+  # Voice notes (audio capture + playback)
+  record: ^6.1.0
+  audioplayers: ^6.1.0
 
   # Desktop: system tray, global hotkeys, multi-window
 dev_dependencies:

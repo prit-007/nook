@@ -31,6 +31,8 @@ class MainActivity : FlutterFragmentActivity() {
     private val MULTICAST_CHANNEL = "com.nook/multicast_lock"
     private val WIFI_DIRECT_CHANNEL = "com.nook/wifi_direct"
     private val WIFI_DIRECT_EVENTS = "com.nook/wifi_direct/events"
+    private val INTENTS_CHANNEL = "com.nook/intents"
+    private val INTENTS_EVENTS = "com.nook/intents/events"
     private val REQUEST_CODE_NEARBY = 1001
 
     private companion object {
@@ -40,9 +42,35 @@ class MainActivity : FlutterFragmentActivity() {
     private var pendingPermissionsResult: MethodChannel.Result? = null
     private var multicastLock: WifiManager.MulticastLock? = null
     private var wifiDirect: WifiDirectManager? = null
+    private var intentsSink: EventChannel.EventSink? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        // Incoming intent channel — share targets and deep links. The initial
+        // launch intent is fetched once; later intents are pushed over the
+        // event channel so the Dart side can react without a restart.
+        EventChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            INTENTS_EVENTS,
+        ).setStreamHandler(object : EventChannel.StreamHandler {
+            override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+                intentsSink = events
+            }
+
+            override fun onCancel(arguments: Any?) {
+                intentsSink = null
+            }
+        })
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            INTENTS_CHANNEL,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "getInitialIntent" -> result.success(intentPayload(intent))
+                else -> result.notImplemented()
+            }
+        }
 
         // Window flags channel (screenshot blocker)
         MethodChannel(
@@ -185,7 +213,36 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onDestroy() {
         wifiDirect?.deinit()
         wifiDirect = null
+        intentsSink = null
         super.onDestroy()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intentsSink?.success(intentPayload(intent))
+    }
+
+    /// Normalises an Android intent into a plain map the Dart side can read.
+    private fun intentPayload(intent: Intent?): Map<String, Any?> {
+        if (intent == null) return emptyMap()
+        val payload = mutableMapOf<String, Any?>()
+        payload["action"] = intent.action
+        intent.getStringExtra(Intent.EXTRA_TEXT)?.let { payload["text"] = it }
+        intent.getStringExtra(Intent.EXTRA_SUBJECT)?.let { payload["subject"] = it }
+        intent.getStringExtra(Intent.EXTRA_TITLE)?.let { payload["title"] = it }
+
+        val uris = mutableListOf<String>()
+        intent.clipData?.let { clip ->
+            for (index in 0 until clip.itemCount) {
+                clip.getItemAt(index).uri?.let { uris.add(it.toString()) }
+            }
+        }
+        @Suppress("DEPRECATION")
+        intent.data?.let { uris.add(it.toString()) }
+        if (uris.isNotEmpty()) payload["uris"] = uris
+
+        return payload
     }
 
     private fun hasNearbyPermissions(): Boolean {

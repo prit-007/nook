@@ -83,4 +83,17 @@ class NookColors {
     if (parsed == null) return fallback;
     return Color(parsed);
   }
+
+  /// Per-note-type pastel accent tokens for quick-capture chips, widget
+  /// badges, and type pickers (light / dark).
+  static Color typePastel(String type, Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    return switch (type) {
+      'checklist' => isDark ? const Color(0xFF1F423B) : const Color(0xFFD6F5EC),
+      'doodle' => isDark ? const Color(0xFF3E2B4B) : const Color(0xFFF0E1FF),
+      'voice' => isDark ? const Color(0xFF472C2B) : const Color(0xFFFFE2DF),
+      'reminder' => isDark ? const Color(0xFF46391D) : const Color(0xFFFFF0C9),
+      _ => isDark ? const Color(0xFF23374B) : const Color(0xFFDCEEFF),
+    };
+  }
 }

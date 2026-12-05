@@ -167,8 +167,8 @@ void main() {
       expect(scheduler.scheduled.length, before + 1);
     });
 
-    test('schemaVersion is 12', () {
-      expect(db.schemaVersion, 12);
+    test('schemaVersion is 13', () {
+      expect(db.schemaVersion, 13);
     });
   });
 }

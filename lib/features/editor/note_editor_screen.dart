@@ -709,7 +709,19 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
 
   Future<void> _dictateVoice() async {
     if (_editorState == null || !mounted) return;
-    final text = await showVoiceCaptureSheet(context);
+    final text = await showVoiceCaptureSheet(
+      context,
+      onAudioSaved: (filePath, durationMs) async {
+        final note = _note;
+        final db = _db;
+        if (note == null || db == null) return;
+        await AttachmentRepository(db).addAudio(
+          noteId: note.id,
+          filePath: filePath,
+          durationMs: durationMs,
+        );
+      },
+    );
     if (text == null || text.isEmpty || !mounted) return;
     await _insertPlainTextAtSelection(text);
   }

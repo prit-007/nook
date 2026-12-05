@@ -46,6 +46,10 @@ class _RecordingHomeWidgetBridge implements HomeWidgetBridge {
 
   @override
   Stream<Uri?> get widgetClicked => const Stream.empty();
+
+  @override
+  Future<T?> getWidgetData<T>(String id, {T? defaultValue}) async =>
+      saved[id] as T? ?? defaultValue;
 }
 
 class _RecordingReminderScheduler implements ReminderScheduler {

@@ -4,7 +4,7 @@
 - Single-package Flutter app (not a monorepo).
 - SDK constraint: Dart `>=3.6.0 <4.0.0`, Flutter stable (CI pins 3.44.8).
 - Entry point: `lib/main.dart`.
-- Status: Alpha — v0.9.6 (full-fidelity sync, pairing code on both devices, 1,186 tests).
+- Status: v1.1.0 (home-screen note widget, floating Quick Capture, voice memos, exact-alarm reminders, full-fidelity sync, 1,892 tests).
 - Docs: `docs/notes-app-masterplan.md` (product/roadmap), `docs/notes-app-detailed-plan.md` (schema/architecture/protocols), `docs/SYNC-LIBP2P-TRANSPORT.md` (current sync transport reference), `docs/adr/` (architecture decision records).
 
 ## Code generation
@@ -79,7 +79,7 @@ Android, iOS, macOS, Linux, Windows, and Web targets are present. `flutter run` 
 - Theming is **seed-based** (`ColorScheme.fromSeed` + curated `NookColors.seeds` in `lib/core/theme/design_tokens.dart`), not wallpaper dynamic color — the `dynamic_color` package was removed.
 
 ## Storage / sync
-- Drift + SQLCipher for encrypted local storage. Current `schemaVersion` is **7** (`lib/data/database.dart`); tests assert this in `test/data/database_test.dart`.
+- Drift + SQLCipher for encrypted local storage. Current `schemaVersion` is **13** (`lib/data/database.dart`); tests assert this in `test/data/database_test.dart`.
 - Soft-delete columns (`deleted`/`deletedAt`) exist on Notes, Notebooks, Tags, Attachments. **30-day trash auto-purge** runs on cold start via `TrashAutoPurger` (`lib/data/repositories/trash_auto_purger.dart`, `kTrashRetentionDays = 30`); the Bin UI shows a retention banner.
 - **Note revisions** (`note_revisions` table): local-only version history via `RevisionRepository` — 10-minute autosave buckets, max 200/note, restore snapshots current state first. Not synced.
 - **Note links** (`note_links` table): cache of `nook://note/<id>` hrefs extracted from AppFlowy JSON by `NoteLinkRepository`; rebuilt on every `NoteRepository.updateContent` (covers editor/sync/import).

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="capture_note"
+        android:enabled="true"
+        android:icon="@drawable/ic_widget_note"
+        android:shortcutShortLabel="@string/nook_shortcut_note"
+        android:shortcutLongLabel="@string/nook_shortcut_note_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.devparadise.nook"
+            android:targetClass="com.devparadise.nook.QuickCaptureActivity">
+            <extra
+                android:name="nook_capture_type"
+                android:value="text" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="capture_task"
+        android:enabled="true"
+        android:icon="@drawable/ic_widget_task"
+        android:shortcutShortLabel="@string/nook_shortcut_task"
+        android:shortcutLongLabel="@string/nook_shortcut_task_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.devparadise.nook"
+            android:targetClass="com.devparadise.nook.QuickCaptureActivity">
+            <extra
+                android:name="nook_capture_type"
+                android:value="checklist" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="capture_doodle"
+        android:enabled="true"
+        android:icon="@drawable/ic_widget_doodle"
+        android:shortcutShortLabel="@string/nook_shortcut_doodle"
+        android:shortcutLongLabel="@string/nook_shortcut_doodle_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.devparadise.nook"
+            android:targetClass="com.devparadise.nook.QuickCaptureActivity">
+            <extra
+                android:name="nook_capture_type"
+                android:value="doodle" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="capture_voice"
+        android:enabled="true"
+        android:icon="@drawable/ic_widget_voice"
+        android:shortcutShortLabel="@string/nook_shortcut_voice"
+        android:shortcutLongLabel="@string/nook_shortcut_voice_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.devparadise.nook"
+            android:targetClass="com.devparadise.nook.QuickCaptureActivity">
+            <extra
+                android:name="nook_capture_type"
+                android:value="voice" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="capture_reminder"
+        android:enabled="true"
+        android:icon="@drawable/ic_widget_reminder"
+        android:shortcutShortLabel="@string/nook_shortcut_reminder"
+        android:shortcutLongLabel="@string/nook_shortcut_reminder_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.devparadise.nook"
+            android:targetClass="com.devparadise.nook.QuickCaptureActivity">
+            <extra
+                android:name="nook_capture_type"
+                android:value="reminder" />
+        </intent>
+    </shortcut>
+</shortcuts>
