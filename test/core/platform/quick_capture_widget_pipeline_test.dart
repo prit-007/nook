@@ -176,12 +176,50 @@ void main() {
     expect(index.length, 1);
     expect((index.first as Map)['title'], 'Shopping');
     expect(bridge.data[HomeWidgetKeys.selectedNoteTitle], 'Shopping');
+    expect(bridge.data[HomeWidgetKeys.selectedNoteType], 'checklist');
 
     final blocksMap =
         jsonDecode(bridge.data[HomeWidgetKeys.blocksByNote] as String)
             as Map<String, dynamic>;
     expect(blocksMap.containsKey(publicNote.id), isTrue);
     expect(bridge.updateCalls, 1);
+  });
+
+  test('HomeWidgetService skips re-rendering blocks when nothing changed',
+      () async {
+    final db = createTestDatabase();
+    addTearDown(db.close);
+
+    final noteRepo = NoteRepository(db);
+    final note = await noteRepo.createNote(
+      title: 'Stable',
+      type: NoteType.text,
+      deviceOriginId: 'local',
+      plainText: 'unchanged',
+    );
+
+    final bridge = _RecordingBridge();
+    final service = HomeWidgetService(bridge: bridge);
+    final all = await noteRepo.getAllNotes();
+
+    await service.syncWidgetContent(notes: all, database: db);
+    expect(bridge.data[HomeWidgetKeys.contentFingerprint], isNotNull);
+
+    // A second sync with unchanged notes must not rebuild the block payload.
+    bridge.data[HomeWidgetKeys.blocksByNote] = 'sentinel';
+    await service.syncWidgetContent(notes: all, database: db);
+    expect(bridge.data[HomeWidgetKeys.blocksByNote], 'sentinel');
+
+    // Editing a note invalidates the fingerprint and re-renders the blocks.
+    await noteRepo.updateContent(
+      note.id,
+      deltaContent: null,
+      plainText: 'changed',
+      updatedAt: DateTime.now().add(const Duration(minutes: 5)),
+    );
+    final updated = await noteRepo.getAllNotes();
+    await service.syncWidgetContent(notes: updated, database: db);
+    expect(bridge.data[HomeWidgetKeys.blocksByNote], isNot('sentinel'));
   });
 
   test('HomeWidgetService.resolveRouteFromUri handles note and capture URIs',

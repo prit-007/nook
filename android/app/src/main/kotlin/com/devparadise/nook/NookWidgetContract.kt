@@ -19,8 +19,11 @@ object NookWidgetContract {
     /** JSON array of selectable notes: `{id, title, type, time}`. */
     const val KEY_NOTE_INDEX = "nook_widget_note_index_json"
 
-    /** JSON array of blocks for the selected note (see `WidgetBlock` below). */
-    const val KEY_BLOCKS = "nook_widget_blocks_json"
+    /**
+     * JSON object mapping note id → array of blocks for that note
+     * (see `WidgetBlock` below).
+     */
+    const val KEY_BLOCKS = "nook_widget_blocks_map_json"
 
     /** Id of the note the widget should render. */
     const val KEY_SELECTED_NOTE_ID = "nook_widget_selected_note_id"
@@ -28,11 +31,17 @@ object NookWidgetContract {
     /** Title of the selected note (kept in sync by the Dart side). */
     const val KEY_SELECTED_NOTE_TITLE = "nook_widget_selected_note_title"
 
+    /** Type of the selected note (text | checklist | doodle | voice | reminder). */
+    const val KEY_SELECTED_NOTE_TYPE = "nook_widget_selected_note_type"
+
     const val CAPTURE_TYPE_TEXT = "text"
     const val CAPTURE_TYPE_CHECKLIST = "checklist"
     const val CAPTURE_TYPE_DOODLE = "doodle"
     const val CAPTURE_TYPE_VOICE = "voice"
     const val CAPTURE_TYPE_REMINDER = "reminder"
+
+    /** Intent extra carrying the capture type to the quick-write card. */
+    const val EXTRA_CAPTURE_TYPE = "nook_capture_type"
 
     const val URI_SCHEME = "nook"
     const val HOST_CAPTURE = "capture"
@@ -45,16 +54,88 @@ object NookWidgetContract {
     fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    fun selectedNoteId(context: Context): String? =
-        prefs(context).getString(KEY_SELECTED_NOTE_ID, null)
+    fun saveSelection(
+        context: Context,
+        appWidgetId: Int,
+        noteId: String,
+        title: String,
+        type: String,
+    ) {
+        prefs(context).edit()
+            .putString("${KEY_SELECTED_NOTE_ID}_$appWidgetId", noteId)
+            .putString("${KEY_SELECTED_NOTE_TITLE}_$appWidgetId", title)
+            .putString("${KEY_SELECTED_NOTE_TYPE}_$appWidgetId", type)
+            // Also update global fallback for single-widget/legacy callers.
+            .putString(KEY_SELECTED_NOTE_ID, noteId)
+            .putString(KEY_SELECTED_NOTE_TITLE, title)
+            .putString(KEY_SELECTED_NOTE_TYPE, type)
+            .apply()
+    }
 
-    fun selectedNoteTitle(context: Context): String? =
-        prefs(context).getString(KEY_SELECTED_NOTE_TITLE, null)
+    fun clearSelection(context: Context, appWidgetId: Int) {
+        prefs(context).edit()
+            .remove("${KEY_SELECTED_NOTE_ID}_$appWidgetId")
+            .remove("${KEY_SELECTED_NOTE_TITLE}_$appWidgetId")
+            .remove("${KEY_SELECTED_NOTE_TYPE}_$appWidgetId")
+            .apply()
+    }
 
-    fun blocks(context: Context): JSONArray {
+    fun selectedNoteId(context: Context, appWidgetId: Int = -1): String? {
+        val p = prefs(context)
+        if (appWidgetId >= 0) {
+            p.getString("${KEY_SELECTED_NOTE_ID}_$appWidgetId", null)?.let { return it }
+        }
+        return p.getString(KEY_SELECTED_NOTE_ID, null)
+    }
+
+    fun selectedNoteTitle(context: Context, appWidgetId: Int = -1): String? {
+        val id = selectedNoteId(context, appWidgetId)
+        if (id != null) {
+            indexEntry(context, id)?.optString("title")?.takeIf { it.isNotBlank() }?.let {
+                return it
+            }
+        }
+        val p = prefs(context)
+        if (appWidgetId >= 0) {
+            p.getString("${KEY_SELECTED_NOTE_TITLE}_$appWidgetId", null)?.let { return it }
+        }
+        return p.getString(KEY_SELECTED_NOTE_TITLE, null)
+    }
+
+    fun selectedNoteType(context: Context, appWidgetId: Int = -1): String? {
+        val id = selectedNoteId(context, appWidgetId)
+        if (id != null) {
+            indexEntry(context, id)?.optString("type")?.takeIf { it.isNotBlank() }?.let {
+                return it
+            }
+        }
+        val p = prefs(context)
+        if (appWidgetId >= 0) {
+            p.getString("${KEY_SELECTED_NOTE_TYPE}_$appWidgetId", null)?.let { return it }
+        }
+        return p.getString(KEY_SELECTED_NOTE_TYPE, null)
+    }
+
+    private fun indexEntry(context: Context, noteId: String): JSONObject? {
+        val index = noteIndex(context)
+        for (i in 0 until index.length()) {
+            val item = index.optJSONObject(i) ?: continue
+            if (item.optString("id") == noteId) return item
+        }
+        return null
+    }
+
+    /**
+     * The blocks of the currently selected note.
+     *
+     * The Dart side publishes a map of note id → blocks so the launcher can
+     * offer a note picker; this resolves the entry for the selected note.
+     */
+    fun blocks(context: Context, appWidgetId: Int = -1): JSONArray {
+        val selectedId = selectedNoteId(context, appWidgetId) ?: return JSONArray()
         val raw = prefs(context).getString(KEY_BLOCKS, null) ?: return JSONArray()
         return try {
-            JSONArray(raw)
+            JSONObject(raw).optJSONArray(selectedId) ?: JSONArray()
         } catch (e: Exception) {
             JSONArray()
         }
@@ -76,6 +157,7 @@ data class WidgetBlock(
     val text: String = "",
     val checked: Boolean = false,
     val path: String? = null,
+    val level: Int = 1,
 ) {
     companion object {
         const val KIND_HEADING = "heading"
@@ -89,6 +171,7 @@ data class WidgetBlock(
             text = json.optString("text", ""),
             checked = json.optBoolean("checked", false),
             path = json.optString("path", "").ifEmpty { null },
+            level = json.optInt("level", 1),
         )
     }
 }

@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Exact alarms & notification actions:** Enabled `RECEIVE_BOOT_COMPLETED` and `flutter_local_notifications` boot receivers, upgraded `LocalReminderScheduler` to `exactAllowWhileIdle` when permitted, and wired `Done` and `Snooze 15m` notification actions to `ReminderRepository.handleNotificationAction`.
 - **Drafts, plain-text export & offline mode (Schema v13):** Added local-only `Drafts` table (`DraftRepository`) for quick-capture auto-save/restore, `BulkExportFormat.plainText` (`.txt`) export, `UpdateChecker(offlineMode: true)` guard, updated Privacy copy, and `NookColors.typePastel` per-type pastel tokens.
 - **Bug fixes:** Added missing `RECORD_AUDIO` manifest declaration for opt-in voice capture, wired dead widget launch URIs, made schema v13 migrations idempotent, and corrected `docs/IMPLEMENTATION-PLAN.md` status accuracy.
+- **Widget & capture fixes:** Aligned the native widget contract with the published Dart payload (the scrollable body stayed empty because the block map key did not match), made the widget's **Sketch** and **Voice** buttons functional (inline voice-memo recording, doodle hand-off to the editor), routed plain `nook://` deep links into the app, required biometric unlock before the floating capture card can write, and skipped re-rendering widget blocks when no note changed.
+- **Linux build:** Voice-memo playback uses `audioplayers`, so Linux desktop builds now require the GStreamer development packages (`libgstreamer1.0-dev`, `libgstreamer-plugins-base1.0-dev`); CI installs them automatically.
 
 ## [1.0.0] - 2026-11-28
 

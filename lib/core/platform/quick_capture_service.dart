@@ -52,4 +52,19 @@ class QuickCaptureLaunchArgs {
       return null;
     }
   }
+
+  /// Hands a `nook://` deep link to the main app, e.g. to open a freshly
+  /// created doodle note in the editor.
+  static Future<bool> launch(String uri) async {
+    if (kIsWeb) return false;
+    try {
+      await const MethodChannel('com.nook/quick_capture')
+          .invokeMethod<void>('launch', {'uri': uri});
+      return true;
+    } on MissingPluginException {
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
 }

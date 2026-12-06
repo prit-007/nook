@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nook_widget_description">Capture a thought and see your recent notes without opening Nook.</string>
+    <string name="nook_widget_description">Pin a note to your home screen — read-only and scrollable — and capture new thoughts with one tap.</string>
     <string name="nook_widget_recent">Recent</string>
-    <string name="nook_widget_empty">Nothing yet. Tap the pen to capture a thought.</string>
+    <string name="nook_widget_empty">Pin a note to see it here.\nTap a button below to capture a thought.</string>
     <string name="nook_widget_capture_note">New note</string>
     <string name="nook_widget_capture_task">New task list</string>
     <string name="nook_widget_capture_doodle">New sketch</string>
@@ -13,6 +13,8 @@
     <string name="nook_widget_no_note">No note selected</string>
     <string name="nook_widget_config_title">Pin a note to your home screen</string>
     <string name="nook_widget_config_subtitle">Pick the note Nook should show. It stays read-only, and one tap opens it in the app.</string>
+    <string name="nook_widget_config_search_hint">Search notes…</string>
+    <string name="nook_widget_config_empty">No notes available yet.\nOpen Nook to create a note first (locked notes stay private).</string>
     <string name="nook_widget_config_skip">Skip for now</string>
 
     <string name="nook_shortcut_note">New note</string>

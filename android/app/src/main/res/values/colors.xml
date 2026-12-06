@@ -2,15 +2,19 @@
 <resources>
     <color name="ic_launcher_background">#FBFBFB</color>
 
-    <!-- Home-screen widget palette (light). The widget background stays
-         slightly translucent so it blends into the wallpaper while keeping
-         item titles legible. -->
-    <color name="nook_widget_bg">#F2FFFFFF</color>
-    <color name="nook_widget_action_bg">#1F6750A4</color>
+    <!-- Home-screen widget palette (light). -->
+    <color name="nook_widget_bg_start">#FAFFFFFF</color>
+    <color name="nook_widget_bg_end">#F0F4FBFF</color>
+    <color name="nook_widget_config_bg">#FFFBFBFF</color>
+    <color name="nook_widget_outline">#141B1B1F</color>
+    <color name="nook_widget_action_bg">#146750A4</color>
+    <color name="nook_widget_action_stroke">#1F6750A4</color>
     <color name="nook_widget_on_surface">#1C1B1F</color>
     <color name="nook_widget_on_surface_variant">#49454F</color>
+    <color name="nook_widget_on_surface_muted">#8A49454F</color>
     <color name="nook_widget_accent">#6750A4</color>
     <color name="nook_widget_divider">#1F49454F</color>
+    <color name="nook_widget_chip_bg">#146750A4</color>
 
     <!-- Per-type icon tints (light) -->
     <color name="nook_widget_icon_text">#7D5700</color>

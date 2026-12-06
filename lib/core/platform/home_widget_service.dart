@@ -66,10 +66,19 @@ class HomeWidgetKeys {
   /// Title of the note the widget renders.
   static const String selectedNoteTitle = 'nook_widget_selected_note_title';
 
+  /// Type of the note the widget renders (text | checklist | doodle | voice |
+  /// reminder). Drives the badge icon in the widget header.
+  static const String selectedNoteType = 'nook_widget_selected_note_type';
+
   /// Legacy summary of pinned notes (kept for older builds).
   static const String pinnedSummary = 'pinned_summary';
   static const String pinnedCount = 'pinned_count';
   static const String pinnedNotes = 'pinned_notes_json';
+
+  /// Fingerprint of the published note index + blocks. Used to skip the
+  /// (relatively expensive) block rendering when nothing changed since the
+  /// last sync.
+  static const String contentFingerprint = 'nook_widget_content_fingerprint';
 }
 
 /// Syncs the home-screen widget with the user's notes.
@@ -86,8 +95,10 @@ class HomeWidgetService {
   static const String androidProviderName = 'NookWidgetProvider';
   static const String iOSWidgetName = 'NookWidget';
 
-  /// How many notes get a rendered block preview.
-  static const int maxPreviewNotes = 12;
+  /// How many notes get a rendered block preview and show up in the widget's
+  /// note picker. The launcher can only render blocks the Dart side has
+  /// published, so both lists are kept in sync.
+  static const int maxPreviewNotes = 30;
 
   final HomeWidgetBridge _bridge;
 
@@ -148,47 +159,65 @@ class HomeWidgetService {
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
 
     try {
-      final index = candidates
-          .take(200)
-          .map(
-            (n) => {
-              'id': n.id,
-              'title': n.title.trim().isEmpty ? 'Untitled' : n.title.trim(),
-              'type': _typeKey(n.type),
-              'subtitle': _subtitleFor(n),
-            },
-          )
-          .toList();
-      await _bridge.saveWidgetData<String>(
-        HomeWidgetKeys.noteIndex,
-        jsonEncode(index),
-      );
+      final previewNotes = candidates.take(maxPreviewNotes).toList();
 
-      final blocks = <String, dynamic>{};
-      if (database != null) {
-        const builder = WidgetNotePreviewBuilder();
-        for (final note in candidates.take(maxPreviewNotes)) {
-          final rendered = await builder.build(db: database, note: note);
-          if (rendered.isEmpty) continue;
-          blocks[note.id] = rendered.map((b) => b.toJson()).toList();
+      // Rendering the blocks of every preview note is the expensive part of
+      // the sync, so it only runs when the notes actually changed.
+      final fingerprint = previewNotes
+          .map((n) =>
+              '${n.id}:${n.updatedAt.microsecondsSinceEpoch}:${n.title}:${n.type.name}')
+          .join('|');
+      final lastFingerprint = await _bridge
+          .getWidgetData<String>(HomeWidgetKeys.contentFingerprint);
+
+      if (fingerprint != lastFingerprint) {
+        final index = previewNotes
+            .map(
+              (n) => {
+                'id': n.id,
+                'title': n.title.trim().isEmpty ? 'Untitled' : n.title.trim(),
+                'type': _typeKey(n.type),
+                'subtitle': _subtitleFor(n),
+              },
+            )
+            .toList();
+        await _bridge.saveWidgetData<String>(
+          HomeWidgetKeys.noteIndex,
+          jsonEncode(index),
+        );
+
+        final blocks = <String, dynamic>{};
+        if (database != null) {
+          const builder = WidgetNotePreviewBuilder();
+          for (final note in previewNotes) {
+            final rendered = await builder.build(db: database, note: note);
+            if (rendered.isEmpty) continue;
+            blocks[note.id] = rendered.map((b) => b.toJson()).toList();
+          }
         }
+        await _bridge.saveWidgetData<String>(
+          HomeWidgetKeys.blocksByNote,
+          jsonEncode(blocks),
+        );
+        await _bridge.saveWidgetData<String>(
+          HomeWidgetKeys.contentFingerprint,
+          fingerprint,
+        );
       }
-      await _bridge.saveWidgetData<String>(
-        HomeWidgetKeys.blocksByNote,
-        jsonEncode(blocks),
-      );
 
       final resolvedSelection = selectedNoteId ??
           await _bridge.getWidgetData<String>(HomeWidgetKeys.selectedNoteId);
       if (resolvedSelection != null && resolvedSelection.isNotEmpty) {
-        final title = candidates
-            .where((n) => n.id == resolvedSelection)
-            .map((n) => n.title.trim().isEmpty ? 'Untitled' : n.title.trim())
-            .firstOrNull;
-        if (title != null) {
+        final selected =
+            candidates.where((n) => n.id == resolvedSelection).firstOrNull;
+        if (selected != null) {
           await _bridge.saveWidgetData<String>(
             HomeWidgetKeys.selectedNoteTitle,
-            title,
+            selected.title.trim().isEmpty ? 'Untitled' : selected.title.trim(),
+          );
+          await _bridge.saveWidgetData<String>(
+            HomeWidgetKeys.selectedNoteType,
+            _typeKey(selected.type),
           );
         }
       }
@@ -236,7 +265,6 @@ class HomeWidgetService {
         NoteType.doodle => 'doodle',
         NoteType.mixed => 'doodle',
       };
-
   static String _subtitleFor(Note note) {
     final plain = (note.plainText ?? '').trim();
     if (plain.isNotEmpty) {

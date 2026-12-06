@@ -105,6 +105,18 @@ class _NookAppState extends ConsumerState<NookApp> with WidgetsBindingObserver {
 
   Future<void> _handleIntentPayload(AndroidIntentPayload payload) async {
     if (!mounted) return;
+
+    // Deep links (nook://note/<id>, nook://capture?type=…) arrive as a VIEW
+    // intent. The home-widget plugin only reports its own launch action, so
+    // plain deep links are resolved here.
+    for (final uri in payload.uris) {
+      if (!uri.startsWith('nook://')) continue;
+      final route = HomeWidgetService.resolveRouteFromUri(Uri.tryParse(uri));
+      if (route == null) continue;
+      unawaited(ref.read(routerProvider).push(route));
+      return;
+    }
+
     if (!payload.isShare || !payload.hasContent) return;
     final db = ref.read(databaseProvider);
     final repo = NoteRepository(db);

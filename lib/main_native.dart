@@ -36,6 +36,7 @@ import 'core/providers/trash_retention_provider.dart';
 import 'core/providers/vault_password_provider.dart';
 import 'core/providers/voice_preference_provider.dart';
 import 'core/security/dek_manager.dart';
+import 'core/theme/app_theme.dart';
 import 'data/database.dart';
 import 'data/repositories/trash_auto_purger.dart';
 import 'features/quick_capture/quick_capture_app.dart';
@@ -92,9 +93,64 @@ Future<void> main() async {
   // Apply screenshot blocker flag on startup if persisted.
   await screenshotBlocker.applyPersisted();
 
+  // The quick-capture card opens the database directly, so it must honour the
+  // biometric lock before a single note can be written.
+  if (quickCaptureArgs != null && biometricGate.enabled) {
+    final unlocked = await biometricGate.unlock();
+    if (!unlocked) {
+      talker.warning('Quick capture blocked — biometric unlock failed');
+      runApp(
+        _LockedCaptureApp(
+          themePref: themePref,
+          gate: biometricGate,
+          onUnlocked: () => _bootAfterUnlock(
+            dekManager: DekManager(),
+            themePref: themePref,
+            biometricGate: biometricGate,
+            screenshotBlocker: screenshotBlocker,
+            pinProv: pinProv,
+            vaultProv: vaultProv,
+            navigationPreference: navigationPreference,
+            trashRetentionPref: trashRetentionPref,
+            voicePref: voicePref,
+            quickCaptureArgs: quickCaptureArgs,
+          ),
+        ),
+      );
+      return;
+    }
+  }
+
+  await _bootAfterUnlock(
+    dekManager: DekManager(),
+    themePref: themePref,
+    biometricGate: biometricGate,
+    screenshotBlocker: screenshotBlocker,
+    pinProv: pinProv,
+    vaultProv: vaultProv,
+    navigationPreference: navigationPreference,
+    trashRetentionPref: trashRetentionPref,
+    voicePref: voicePref,
+    quickCaptureArgs: quickCaptureArgs,
+  );
+}
+
+/// Opens the database (gated by the vault password when enabled) and hands
+/// over to the app or the quick-capture card.
+Future<void> _bootAfterUnlock({
+  required DekManager dekManager,
+  required ThemePreference themePref,
+  required BiometricGate biometricGate,
+  required ScreenshotBlocker screenshotBlocker,
+  required PinProvider pinProv,
+  required VaultPasswordProvider vaultProv,
+  required NavigationPreference navigationPreference,
+  required TrashRetentionPreference trashRetentionPref,
+  required VoicePreference voicePref,
+  required QuickCaptureLaunchArgs? quickCaptureArgs,
+}) async {
   // Open the encrypted on-disk database. When C2 DEK wrapping is enabled,
   // gate opening behind VaultDbGateScreen until the user unwraps the DEK.
-  final dekManager = DekManager();
   await dekManager.recoverInterruptedWrap();
   final isDekWrapped = await dekManager.isWrapped();
   if (isDekWrapped) {
@@ -241,6 +297,85 @@ void _launchMainApp({
       },
     );
   });
+}
+
+/// Shown when the quick-capture card is opened while the app is locked and
+/// the biometric prompt did not succeed.
+class _LockedCaptureApp extends StatefulWidget {
+  const _LockedCaptureApp({
+    required this.themePref,
+    required this.gate,
+    required this.onUnlocked,
+  });
+
+  final ThemePreference themePref;
+  final BiometricGate gate;
+
+  /// Continues the boot sequence once the gate was satisfied.
+  final Future<void> Function() onUnlocked;
+
+  @override
+  State<_LockedCaptureApp> createState() => _LockedCaptureAppState();
+}
+
+class _LockedCaptureAppState extends State<_LockedCaptureApp> {
+  bool _busy = false;
+
+  Future<void> _retry() async {
+    setState(() => _busy = true);
+    final ok = await widget.gate.unlock();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok) {
+      await widget.onUnlocked();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final seed = widget.themePref.seedColor;
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: buildLightTheme(seed),
+      darkTheme: buildDarkTheme(seed, amoled: widget.themePref.amoledDark),
+      themeMode: widget.themePref.themeMode,
+      home: Scaffold(
+        backgroundColor: Colors.black54,
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Material(
+              color: Theme.of(context).colorScheme.surfaceContainerHigh,
+              borderRadius: BorderRadius.circular(24),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'nook. is locked',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Unlock Nook to capture a thought.',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 20),
+                    FilledButton(
+                      onPressed: _busy ? null : _retry,
+                      child: Text(_busy ? 'Unlocking...' : 'Unlock'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _VaultGateBootApp extends StatelessWidget {

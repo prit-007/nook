@@ -2,47 +2,93 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/nook_widget_config_bg"
     android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingStart="20dp"
+        android:paddingTop="24dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="12dp">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
             android:text="@string/nook_widget_config_title"
-            android:textColor="#1C1B1F"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:textColor="@color/nook_widget_on_surface"
+            android:textSize="20sp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="@string/nook_widget_config_subtitle"
-            android:textColor="#49454F"
+            android:textColor="@color/nook_widget_on_surface_variant"
             android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/nook_widget_config_search"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/widget_action_background"
+            android:hint="@string/nook_widget_config_search_hint"
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:maxLines="1"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:textColor="@color/nook_widget_on_surface"
+            android:textColorHint="@color/nook_widget_on_surface_variant"
+            android:textSize="14sp" />
     </LinearLayout>
 
-    <ListView
-        android:id="@+id/nook_widget_config_list"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:paddingBottom="12dp" />
+        android:layout_weight="1">
+
+        <ListView
+            android:id="@+id/nook_widget_config_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:divider="@color/nook_widget_divider"
+            android:dividerHeight="1dp"
+            android:paddingBottom="12dp" />
+
+        <TextView
+            android:id="@+id/nook_widget_config_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:lineSpacingExtra="4dp"
+            android:padding="28dp"
+            android:text="@string/nook_widget_config_empty"
+            android:textColor="@color/nook_widget_on_surface_variant"
+            android:textSize="14sp"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/nook_widget_divider" />
 
     <TextView
         android:id="@+id/nook_widget_config_skip"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?android:attr/selectableItemBackground"
+        android:fontFamily="sans-serif-medium"
         android:gravity="center"
         android:padding="16dp"
         android:text="@string/nook_widget_config_skip"
-        android:textColor="#49454F"
+        android:textColor="@color/nook_widget_accent"
         android:textSize="14sp" />
 </LinearLayout>

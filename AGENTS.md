@@ -36,7 +36,7 @@ flutter test --coverage -x network
 - Artifact jobs (all `needs: analyze-and-test`, parallel): `build-android`
   (split-per-ABI APKs), `build-windows` (zip + Inno Setup `.exe`), `build-ios`
   (unsigned), `build-macos` (unsigned `.app`), `build-linux` (release bundle
-  tarball; needs `ninja-build libgtk-3-dev libsecret-1-dev`).
+  tarball; needs `ninja-build libgtk-3-dev libsecret-1-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-good`).
 - `release` runs only on tags, requires Android to succeed, and attaches every
   artifact that built successfully. Release body is extracted from CHANGELOG
   by tag name — a `## [x.y.z]` entry must exist for each tagged version.
@@ -150,7 +150,7 @@ Android, iOS, macOS, Linux, Windows, and Web targets are present. `flutter run` 
 - **Launcher icons**: `flutter_launcher_icons ^0.14.4` (config block at the bottom of `pubspec.yaml`). Sources in `assets/icons/` (`favicon_fg.png` transparent foreground, `favicon_full.png` full logo). Android adaptive icon = foreground over `#FBFBFB` (`android/app/src/main/res/values/colors.xml`), regenerated legacy mipmaps, plus iOS/macOS/Windows icons. Re-run after changing art: `flutter pub get && dart run flutter_launcher_icons`.
 - **Linux window icon**: `linux/runner/icon.png` installs to `bundle/data/icon.png` via `linux/CMakeLists.txt`; `linux/runner/my_application.cc` applies it with `gtk_window_set_icon_from_file` (path derived from `fl_dart_project_get_assets_path`). If the icon ever moves, both the CMake DESTINATION and the C++ path must change together.
 - **Windows installer**: `dart run tool/build_installer.dart` (run after `flutter build windows --release`, on a Windows host with Inno Setup installed) writes `build/installers/nook_setup_<ver>.iss` and compiles it with `iscc`. Flags: `--dry-run` validates ISS generation on any host; `--iscc <path>` points at ISCC.exe. A real build **fails loudly** (exit 1) if `iscc` is missing — it must never report success without an `.exe`. Installs to `{localappdata}\nook` with `PrivilegesRequired=lowest` (no admin), stable `AppId`, modern wizard, LZMA2, Start Menu folder + opt-in desktop shortcut. `_homeUrl` points at the `prit-007/nook` repo. CI (`.github/workflows/ci.yml` `build-windows`) installs Inno Setup via Chocolatey, builds the installer, verifies the `.exe` was produced, and ships it.
-- **Linux build prerequisite**: Linux desktop builds require the system package `libsecret-1-dev` (`pkg_check_modules` in `flutter_secure_storage_linux`). `sudo apt-get install -y libsecret-1-dev`.
+- **Linux build prerequisite**: Linux desktop builds require the system packages `libsecret-1-dev` (`pkg_check_modules` in `flutter_secure_storage_linux`) and the GStreamer development packages (`pkg_check_modules` in `audioplayers_linux` — needed for voice-memo playback). `sudo apt-get install -y libsecret-1-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-good`.
 - **Docs**: ADRs `docs/adr/0009-app-launcher-icons-and-linux-window-icon.md`, `docs/adr/0010-windows-installer.md`, and `docs/adr/0011-offline-first-fdroid-compliance-and-updates.md` record the decisions.
 
 ## Implementation checklist

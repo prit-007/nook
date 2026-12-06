@@ -97,3 +97,71 @@ class NookColors {
     };
   }
 }
+
+/// Palette of the Android home-screen widget.
+///
+/// The values mirror `android/app/src/main/res/values/colors.xml` and
+/// `values-night/colors.xml` so the Flutter preview of the widget and the
+/// real RemoteViews stay visually identical.
+class NookWidgetColors {
+  NookWidgetColors._();
+
+  static Color surfaceStart(Brightness brightness) =>
+      brightness == Brightness.dark
+          ? const Color(0xF21A1A20)
+          : const Color(0xFAFFFFFF);
+
+  static Color surfaceEnd(Brightness brightness) =>
+      brightness == Brightness.dark
+          ? const Color(0xF21E1B26)
+          : const Color(0xF0F4FBFF);
+
+  static Color outline(Brightness brightness) => brightness == Brightness.dark
+      ? const Color(0x26CAC4D0)
+      : const Color(0x141B1B1F);
+
+  static Color actionBackground(Brightness brightness) =>
+      brightness == Brightness.dark
+          ? const Color(0x24CFBCFF)
+          : const Color(0x146750A4);
+
+  static Color actionStroke(Brightness brightness) =>
+      brightness == Brightness.dark
+          ? const Color(0x33CFBCFF)
+          : const Color(0x1F6750A4);
+
+  static Color onSurface(Brightness brightness) => brightness == Brightness.dark
+      ? const Color(0xFFE6E1E5)
+      : const Color(0xFF1C1B1F);
+
+  static Color onSurfaceVariant(Brightness brightness) =>
+      brightness == Brightness.dark
+          ? const Color(0xFFCAC4D0)
+          : const Color(0xFF49454F);
+
+  static Color accent(Brightness brightness) => brightness == Brightness.dark
+      ? const Color(0xFFCFBCFF)
+      : const Color(0xFF6750A4);
+
+  static Color divider(Brightness brightness) => brightness == Brightness.dark
+      ? const Color(0x33CAC4D0)
+      : const Color(0x1F49454F);
+
+  static Color chipBackground(Brightness brightness) =>
+      brightness == Brightness.dark
+          ? const Color(0x26CFBCFF)
+          : const Color(0x146750A4);
+
+  /// Tint of the capture button / header badge for a capture type.
+  static Color typeTint(String type, Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    return switch (type) {
+      'checklist' => isDark ? const Color(0xFF7BD8A6) : const Color(0xFF0B6B3A),
+      'doodle' => isDark ? const Color(0xFFD2B4E8) : const Color(0xFF7B4F9A),
+      'voice' => isDark ? const Color(0xFFF2B8D0) : const Color(0xFF984061),
+      'reminder' => isDark ? const Color(0xFF9CCAFF) : const Color(0xFF0061A4),
+      'text' => isDark ? const Color(0xFFF2C14E) : const Color(0xFF7D5700),
+      _ => accent(brightness),
+    };
+  }
+}

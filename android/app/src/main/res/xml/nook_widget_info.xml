@@ -10,5 +10,7 @@
     android:configure="com.devparadise.nook.NookWidgetConfigActivity"
     android:initialLayout="@layout/nook_widget"
     android:previewImage="@mipmap/ic_launcher"
+    android:previewLayout="@layout/nook_widget"
     android:resizeMode="horizontal|vertical"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable" />

@@ -1,6 +1,7 @@
 package com.devparadise.nook
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -22,9 +23,29 @@ class QuickCaptureActivity : FlutterActivity() {
         ).setMethodCallHandler { call, result ->
             when (call.method) {
                 "getLaunchArgs" -> result.success(launchArgs())
+                "launch" -> {
+                    val uri = call.argument<String>("uri")
+                    if (uri.isNullOrBlank()) {
+                        result.error("bad_args", "uri is required", null)
+                    } else {
+                        openInMainApp(uri)
+                        result.success(null)
+                    }
+                }
                 else -> result.notImplemented()
             }
         }
+    }
+
+    /** Hands a `nook://` deep link to the main app and closes the card. */
+    private fun openInMainApp(uri: String) {
+        val intent = Intent(this, MainActivity::class.java).apply {
+            data = Uri.parse(uri)
+            action = Intent.ACTION_VIEW
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+        startActivity(intent)
+        finish()
     }
 
     private fun launchArgs(): Map<String, Any?> {
