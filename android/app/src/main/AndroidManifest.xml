@@ -105,7 +105,7 @@
         <activity
             android:name=".NookWidgetConfigActivity"
             android:exported="true"
-            android:theme="@android:style/Theme.DeviceDefault.Light.DarkActionBar">
+            android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
@@ -114,6 +114,37 @@
         <!-- Scrollable, read-only body of the widget -->
         <service
             android:name=".NookWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <!-- Compact 4x1 Quick Capture Strip widget -->
+        <receiver
+            android:name=".NookQuickCaptureWidgetProvider"
+            android:label="@string/nook_qc_widget_label"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/nook_quick_capture_widget_info" />
+        </receiver>
+
+        <!-- Upcoming Reminders & Vault Stats widget -->
+        <receiver
+            android:name=".NookRemindersWidgetProvider"
+            android:label="@string/nook_reminders_widget_title"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/nook_reminders_widget_info" />
+        </receiver>
+
+        <service
+            android:name=".NookRemindersWidgetService"
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
 

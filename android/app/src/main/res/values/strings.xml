@@ -29,4 +29,18 @@
     <string name="nook_shortcut_reminder_long">Set a reminder</string>
 
     <string name="nook_tile_label">Quick add</string>
+
+    <string name="nook_qc_widget_label">Nook Quick Capture</string>
+    <string name="nook_qc_widget_description">Compact 5-action strip for instant notes, tasks, sketches, voice memos, and reminders.</string>
+    <string name="nook_widget_label_note">Note</string>
+    <string name="nook_widget_label_task">Task</string>
+    <string name="nook_widget_label_doodle">Sketch</string>
+    <string name="nook_widget_label_voice">Voice</string>
+    <string name="nook_widget_label_reminder">Remind</string>
+
+    <string name="nook_reminders_widget_title">Upcoming Reminders</string>
+    <string name="nook_reminders_widget_description">See your vault summary and upcoming reminders at a glance.</string>
+    <string name="nook_reminders_widget_subtitle_default">Your vault at a glance</string>
+    <string name="nook_reminders_widget_add">+ Add</string>
+    <string name="nook_reminders_widget_empty">No upcoming reminders.\nTap + Add to schedule one.</string>
 </resources>

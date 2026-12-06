@@ -202,8 +202,61 @@ void main() {
       expect(manifest.contains('.NookWidgetProvider'), isTrue);
       expect(manifest.contains('.NookWidgetService'), isTrue);
       expect(manifest.contains('.NookWidgetConfigActivity'), isTrue);
+      expect(manifest.contains('.NookQuickCaptureWidgetProvider'), isTrue);
+      expect(manifest.contains('.NookRemindersWidgetProvider'), isTrue);
+      expect(manifest.contains('.NookRemindersWidgetService'), isTrue);
       expect(manifest.contains('android.permission.BIND_REMOTEVIEWS'), isTrue);
       expect(manifest.contains('.QuickCaptureActivity'), isTrue);
+    });
+
+    test('Quick Capture Strip widget layout, info, and provider are wired', () {
+      final xml = read('$res/layout/nook_quick_capture_widget.xml');
+      final info = read('$res/xml/nook_quick_capture_widget_info.xml');
+      final provider = read('$kotlin/NookQuickCaptureWidgetProvider.kt');
+      for (final id in const [
+        'nook_qc_btn_note',
+        'nook_qc_btn_task',
+        'nook_qc_btn_doodle',
+        'nook_qc_btn_voice',
+        'nook_qc_btn_reminder',
+      ]) {
+        expect(xml.contains(id), isTrue);
+        expect(provider.contains('R.id.$id'), isTrue);
+      }
+      expect(
+        info.contains(
+            'android:previewLayout="@layout/nook_quick_capture_widget"'),
+        isTrue,
+      );
+    });
+
+    test('Upcoming Reminders widget layout, service, and provider are wired',
+        () {
+      final xml = read('$res/layout/nook_reminders_widget.xml');
+      final row = read('$res/layout/nook_reminders_widget_row.xml');
+      final info = read('$res/xml/nook_reminders_widget_info.xml');
+      final provider = read('$kotlin/NookRemindersWidgetProvider.kt');
+      final service = read('$kotlin/NookRemindersWidgetService.kt');
+      expect(xml.contains('nook_rem_list'), isTrue);
+      expect(xml.contains('nook_rem_add_btn'), isTrue);
+      expect(row.contains('nook_rem_row_root'), isTrue);
+      expect(provider.contains('notifyAppWidgetViewDataChanged'), isTrue);
+      expect(provider.contains('setPendingIntentTemplate'), isTrue);
+      expect(service.contains('setOnClickFillInIntent'), isTrue);
+      expect(
+        info.contains('android:previewLayout="@layout/nook_reminders_widget"'),
+        isTrue,
+      );
+    });
+
+    test('MainActivity exposes com.nook/widgets pin channel for all 3 widgets',
+        () {
+      final main = read('$kotlin/MainActivity.kt');
+      expect(main.contains('com.nook/widgets'), isTrue);
+      expect(main.contains('requestPinWidget'), isTrue);
+      expect(main.contains('NookWidgetProvider'), isTrue);
+      expect(main.contains('NookQuickCaptureWidgetProvider'), isTrue);
+      expect(main.contains('NookRemindersWidgetProvider'), isTrue);
     });
   });
 

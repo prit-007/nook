@@ -34,6 +34,12 @@ object NookWidgetContract {
     /** Type of the selected note (text | checklist | doodle | voice | reminder). */
     const val KEY_SELECTED_NOTE_TYPE = "nook_widget_selected_note_type"
 
+    /** JSON array of upcoming reminders: `{id, noteId, title, timeLabel, repeat}`. */
+    const val KEY_REMINDERS_JSON = "nook_widget_reminders_json"
+
+    /** JSON object of vault stats: `{notesCount, remindersCount}`. */
+    const val KEY_VAULT_STATS_JSON = "nook_widget_vault_stats_json"
+
     const val CAPTURE_TYPE_TEXT = "text"
     const val CAPTURE_TYPE_CHECKLIST = "checklist"
     const val CAPTURE_TYPE_DOODLE = "doodle"
@@ -147,6 +153,24 @@ object NookWidgetContract {
             JSONArray(raw)
         } catch (e: Exception) {
             JSONArray()
+        }
+    }
+
+    fun upcomingReminders(context: Context): JSONArray {
+        val raw = prefs(context).getString(KEY_REMINDERS_JSON, null) ?: return JSONArray()
+        return try {
+            JSONArray(raw)
+        } catch (e: Exception) {
+            JSONArray()
+        }
+    }
+
+    fun vaultStats(context: Context): JSONObject {
+        val raw = prefs(context).getString(KEY_VAULT_STATS_JSON, null) ?: return JSONObject()
+        return try {
+            JSONObject(raw)
+        } catch (e: Exception) {
+            JSONObject()
         }
     }
 }

@@ -1,7 +1,9 @@
 package com.devparadise.nook
 
 import android.Manifest
+import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -33,6 +35,7 @@ class MainActivity : FlutterFragmentActivity() {
     private val WIFI_DIRECT_EVENTS = "com.nook/wifi_direct/events"
     private val INTENTS_CHANNEL = "com.nook/intents"
     private val INTENTS_EVENTS = "com.nook/intents/events"
+    private val WIDGETS_CHANNEL = "com.nook/widgets"
     private val REQUEST_CODE_NEARBY = 1001
 
     private companion object {
@@ -68,6 +71,43 @@ class MainActivity : FlutterFragmentActivity() {
         ).setMethodCallHandler { call, result ->
             when (call.method) {
                 "getInitialIntent" -> result.success(intentPayload(intent))
+                else -> result.notImplemented()
+            }
+        }
+
+        // Home-screen widget pinning channel (Android 8.0+ / API 26+).
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            WIDGETS_CHANNEL,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "isPinSupported" -> {
+                    val supported = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        AppWidgetManager.getInstance(this).isRequestPinAppWidgetSupported
+                    } else {
+                        false
+                    }
+                    result.success(supported)
+                }
+                "requestPinWidget" -> {
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+                        result.success(false)
+                        return@setMethodCallHandler
+                    }
+                    val name = call.argument<String>("provider")
+                    val cls: Class<*> = when (name) {
+                        "NookQuickCaptureWidgetProvider" -> NookQuickCaptureWidgetProvider::class.java
+                        "NookRemindersWidgetProvider" -> NookRemindersWidgetProvider::class.java
+                        else -> NookWidgetProvider::class.java
+                    }
+                    val manager = AppWidgetManager.getInstance(this)
+                    if (!manager.isRequestPinAppWidgetSupported) {
+                        result.success(false)
+                        return@setMethodCallHandler
+                    }
+                    val ok = manager.requestPinAppWidget(ComponentName(this, cls), null, null)
+                    result.success(ok)
+                }
                 else -> result.notImplemented()
             }
         }

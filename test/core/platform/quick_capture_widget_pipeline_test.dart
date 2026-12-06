@@ -182,7 +182,9 @@ void main() {
         jsonDecode(bridge.data[HomeWidgetKeys.blocksByNote] as String)
             as Map<String, dynamic>;
     expect(blocksMap.containsKey(publicNote.id), isTrue);
-    expect(bridge.updateCalls, 1);
+    expect(bridge.data.containsKey(HomeWidgetKeys.upcomingReminders), isTrue);
+    expect(bridge.data.containsKey(HomeWidgetKeys.vaultStats), isTrue);
+    expect(bridge.updateCalls, 3);
   });
 
   test('HomeWidgetService skips re-rendering blocks when nothing changed',

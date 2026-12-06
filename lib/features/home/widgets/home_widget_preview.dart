@@ -353,7 +353,7 @@ class _CaptureRow extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: NookWidgetColors.actionBackground(brightness),
-                    shape: BoxShape.circle,
+                    borderRadius: BorderRadius.circular(14),
                     border: Border.all(
                       color: NookWidgetColors.actionStroke(brightness),
                     ),
@@ -371,6 +371,289 @@ class _CaptureRow extends StatelessWidget {
             const SizedBox(width: 8),
         ],
       ],
+    );
+  }
+}
+
+/// Visual mockup of the 4×1 Quick Capture Strip home-screen widget.
+class QuickCaptureBarWidgetPreview extends StatelessWidget {
+  const QuickCaptureBarWidgetPreview({
+    super.key,
+    this.onCapture,
+  });
+
+  final ValueChanged<WidgetCaptureAction>? onCapture;
+
+  static const _shortLabels = {
+    'text': 'Note',
+    'checklist': 'Task',
+    'doodle': 'Sketch',
+    'voice': 'Voice',
+    'reminder': 'Remind',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            NookWidgetColors.surfaceStart(brightness),
+            NookWidgetColors.surfaceEnd(brightness),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: NookWidgetColors.outline(brightness)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Row(
+          children: [
+            for (final spec in WidgetCaptureActionSpec.all) ...[
+              Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap:
+                      onCapture == null ? null : () => onCapture!(spec.action),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 10,
+                      horizontal: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: NookWidgetColors.actionBackground(brightness),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: NookWidgetColors.actionStroke(brightness),
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        HugeIcon(
+                          icon: spec.icon,
+                          size: 18,
+                          color: NookWidgetColors.typeTint(
+                            spec.type,
+                            brightness,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _shortLabels[spec.type] ?? spec.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: NookWidgetColors.onSurface(brightness),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              if (spec != WidgetCaptureActionSpec.all.last)
+                const SizedBox(width: 6),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Sample reminder row shown in [RemindersWidgetPreview].
+class ReminderPreviewItem {
+  const ReminderPreviewItem({
+    required this.title,
+    required this.timeLabel,
+    this.repeat,
+  });
+
+  final String title;
+  final String timeLabel;
+  final String? repeat;
+}
+
+/// Visual mockup of the 3×2 Upcoming Reminders & Vault Stats widget.
+class RemindersWidgetPreview extends StatelessWidget {
+  const RemindersWidgetPreview({
+    super.key,
+    this.notesCount = 24,
+    this.reminders = const [
+      ReminderPreviewItem(
+        title: 'Review trip packing list',
+        timeLabel: 'Today 18:00',
+      ),
+      ReminderPreviewItem(
+        title: 'Weekly vault backup',
+        timeLabel: 'Tomorrow 09:00',
+        repeat: 'weekly',
+      ),
+    ],
+    this.onAddReminder,
+  });
+
+  final int notesCount;
+  final List<ReminderPreviewItem> reminders;
+  final VoidCallback? onAddReminder;
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final reminderTint = NookWidgetColors.typeTint('reminder', brightness);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            NookWidgetColors.surfaceStart(brightness),
+            NookWidgetColors.surfaceEnd(brightness),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: NookWidgetColors.outline(brightness)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                HugeIcon(
+                  icon: HugeIcons.strokeRoundedAlarmClock,
+                  size: 18,
+                  color: reminderTint,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Upcoming Reminders',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: NookWidgetColors.onSurface(brightness),
+                        ),
+                      ),
+                      Text(
+                        '$notesCount notes · ${reminders.length} due',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: NookWidgetColors.onSurfaceVariant(brightness),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                GestureDetector(
+                  onTap: onAddReminder,
+                  child: Container(
+                    height: 30,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: NookWidgetColors.chipBackground(brightness),
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: Text(
+                      '+ Add',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: NookWidgetColors.accent(brightness),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: NookWidgetColors.divider(brightness),
+            ),
+            const SizedBox(height: 6),
+            for (var i = 0; i < reminders.length; i++) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: [
+                    HugeIcon(
+                      icon: HugeIcons.strokeRoundedAlarmClock,
+                      size: 15,
+                      color: reminderTint,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            reminders[i].title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: NookWidgetColors.onSurface(brightness),
+                            ),
+                          ),
+                          Text(
+                            reminders[i].timeLabel,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: reminderTint,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (reminders[i].repeat != null)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: NookWidgetColors.chipBackground(brightness),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          reminders[i].repeat!,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: NookWidgetColors.accent(brightness),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (i < reminders.length - 1)
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: NookWidgetColors.divider(brightness),
+                ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

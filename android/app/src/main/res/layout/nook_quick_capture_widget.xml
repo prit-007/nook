@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/nook_qc_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="10dp">
+
+    <LinearLayout
+        android:id="@+id/nook_qc_btn_note"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@drawable/widget_action_background"
+        android:contentDescription="@string/nook_widget_capture_note"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="6dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:contentDescription="@string/nook_widget_capture_note"
+            android:src="@drawable/ic_widget_note"
+            android:tint="@color/nook_widget_icon_text" />
+
+        <TextView
+            android:id="@+id/nook_qc_lbl_note"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="@string/nook_widget_label_note"
+            android:textColor="@color/nook_widget_on_surface"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/nook_qc_btn_task"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="6dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_action_background"
+        android:contentDescription="@string/nook_widget_capture_task"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="6dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:contentDescription="@string/nook_widget_capture_task"
+            android:src="@drawable/ic_widget_task"
+            android:tint="@color/nook_widget_icon_task" />
+
+        <TextView
+            android:id="@+id/nook_qc_lbl_task"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="@string/nook_widget_label_task"
+            android:textColor="@color/nook_widget_on_surface"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/nook_qc_btn_doodle"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="6dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_action_background"
+        android:contentDescription="@string/nook_widget_capture_doodle"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="6dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:contentDescription="@string/nook_widget_capture_doodle"
+            android:src="@drawable/ic_widget_doodle"
+            android:tint="@color/nook_widget_icon_doodle" />
+
+        <TextView
+            android:id="@+id/nook_qc_lbl_doodle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="@string/nook_widget_label_doodle"
+            android:textColor="@color/nook_widget_on_surface"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/nook_qc_btn_voice"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="6dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_action_background"
+        android:contentDescription="@string/nook_widget_capture_voice"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="6dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:contentDescription="@string/nook_widget_capture_voice"
+            android:src="@drawable/ic_widget_voice"
+            android:tint="@color/nook_widget_icon_voice" />
+
+        <TextView
+            android:id="@+id/nook_qc_lbl_voice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="@string/nook_widget_label_voice"
+            android:textColor="@color/nook_widget_on_surface"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/nook_qc_btn_reminder"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="6dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_action_background"
+        android:contentDescription="@string/nook_widget_capture_reminder"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="6dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:contentDescription="@string/nook_widget_capture_reminder"
+            android:src="@drawable/ic_widget_reminder"
+            android:tint="@color/nook_widget_icon_reminder" />
+
+        <TextView
+            android:id="@+id/nook_qc_lbl_reminder"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="@string/nook_widget_label_reminder"
+            android:textColor="@color/nook_widget_on_surface"
+            android:textSize="11sp" />
+    </LinearLayout>
+</LinearLayout>

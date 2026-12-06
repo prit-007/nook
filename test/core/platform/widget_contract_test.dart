@@ -28,6 +28,8 @@ void main() {
         HomeWidgetKeys.selectedNoteId,
         HomeWidgetKeys.selectedNoteTitle,
         HomeWidgetKeys.selectedNoteType,
+        HomeWidgetKeys.upcomingReminders,
+        HomeWidgetKeys.vaultStats,
       ]) {
         expect(
           contract.contains('"$key"'),
