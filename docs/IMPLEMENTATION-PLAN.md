@@ -301,11 +301,11 @@ All audit tasks are done; verified file-by-file above. This phase is closed. It 
 
 | Pack | Feature | Lane | Size | Wave | Status |
 |------|---------|------|------|------|--------|
-| Capture | Android share target, app shortcuts, quick settings tile | F, D | M | 5A | COMPLETE |
+| Capture | Android share target, app shortcuts, quick settings tile | F, D | M | 5A | COMPLETE (wired via `AndroidIntentService`, `nook_shortcuts.xml`, `NookQuickTileService`, `QuickCaptureActivity`) |
 | Capture | Daily note and journal (built on templates) | D | S | 5A | COMPLETE |
 | Find | Search filters: `tag:`, `in:`, `is:`, `before:`, `after:` | B, E | M | 5A | COMPLETE |
 | Find | Saved searches as smart collections | B, E | M | 5B | COMPLETE |
-| Organize | Reminders hub with repeats, snooze, missed items | E, B | M | 5A | COMPLETE |
+| Organize | Reminders hub with repeats, snooze, missed items | E, B | M | 5A | PARTIAL (repeats + exact alarms + Done/Snooze notification actions implemented; missed-items filter & hub UI pending) |
 | Organize | Task view across all checklists | D, E | M | 5B | COMPLETE |
 | Portability | Markdown folder import/export with front matter, links, attachments | B | L | 5A | COMPLETE |
 | Portability | Joplin archive import | B | M | 5B | COMPLETE |

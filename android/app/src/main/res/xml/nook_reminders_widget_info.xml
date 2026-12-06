@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="180dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="140dp"
+    android:minResizeHeight="90dp"
+    android:targetCellWidth="3"
+    android:targetCellHeight="2"
+    android:description="@string/nook_reminders_widget_description"
+    android:initialLayout="@layout/nook_reminders_widget"
+    android:previewImage="@mipmap/ic_launcher"
+    android:previewLayout="@layout/nook_reminders_widget"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen" />

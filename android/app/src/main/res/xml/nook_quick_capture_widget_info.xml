@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp"
+    android:minHeight="56dp"
+    android:minResizeWidth="180dp"
+    android:minResizeHeight="56dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="1"
+    android:description="@string/nook_qc_widget_description"
+    android:initialLayout="@layout/nook_quick_capture_widget"
+    android:previewImage="@mipmap/ic_launcher"
+    android:previewLayout="@layout/nook_quick_capture_widget"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen" />

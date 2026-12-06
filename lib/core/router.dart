@@ -32,6 +32,7 @@ import '../../features/settings/settings_about_screen.dart';
 import '../../features/settings/settings_privacy_screen.dart';
 import '../../features/settings/privacy_explainer_screen.dart';
 import '../../features/settings/settings_logs_screen.dart';
+import '../../features/settings/widgets_gallery_screen.dart';
 import '../../features/exports/exports_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/reminders/reminders_screen.dart';
@@ -286,6 +287,14 @@ final routerProvider = Provider<GoRouter>((ref) {
               state: state,
               type: EditorialTransitionType.sharedAxis,
               child: const SettingsLogsScreen(),
+            ),
+          ),
+          GoRoute(
+            path: '/settings/widgets',
+            pageBuilder: (context, state) => EditorialPageTransitions.buildPage(
+              state: state,
+              type: EditorialTransitionType.sharedAxis,
+              child: const WidgetsGalleryScreen(),
             ),
           ),
         ],

@@ -283,7 +283,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            ninja-build libgtk-3-dev libsecret-1-dev
+            ninja-build libgtk-3-dev libsecret-1-dev \
+            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
+            gstreamer1.0-plugins-good
       - uses: ./.github/actions/flutter-prep
 
       - name: Extract App Version

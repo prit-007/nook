@@ -38,6 +38,33 @@ class AttachmentRepository {
     return attachmentId;
   }
 
+  /// Adds an audio memo attachment for a note.
+  Future<String> addAudio({
+    required String noteId,
+    required String filePath,
+    int durationMs = 0,
+    String? id,
+    int sortOrder = 0,
+  }) async {
+    final attachmentId = id ?? _uuid.v4();
+    await _db.into(_db.attachments).insert(
+          AttachmentsCompanion.insert(
+            id: Value(attachmentId),
+            noteId: noteId,
+            type: AttachmentType.audio,
+            filePath: filePath,
+            durationMs: Value(durationMs),
+            sortOrder: Value(sortOrder),
+          ),
+        );
+    nookLog(
+      NookLogKey.database,
+      'Audio attachment added: $attachmentId (${durationMs}ms)',
+      LogLevel.debug,
+    );
+    return attachmentId;
+  }
+
   /// Adds a doodle layer attachment for a note. Uses an upsert so a re-sync
   /// of an already-applied note cannot crash on a primary-key collision.
   Future<String> addDoodle({

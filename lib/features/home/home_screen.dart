@@ -260,17 +260,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               ),
               data: (notes) {
                 final sig = notes
-                    .where((n) => n.pinned && !n.deleted && !n.locked)
+                    .where((n) => !n.deleted && !n.archived && !n.locked)
                     .map((n) =>
-                        '${n.id}:${n.title}:${n.updatedAt.millisecondsSinceEpoch}')
+                        '${n.id}:${n.title}:${n.pinned}:${n.updatedAt.millisecondsSinceEpoch}')
                     .join('|');
                 if (sig != _lastWidgetSyncSignature) {
                   _lastWidgetSyncSignature = sig;
-                  Future.microtask(
-                    () => ref
-                        .read(homeWidgetServiceProvider)
-                        .syncPinnedNotes(notes),
-                  );
+                  Future.microtask(() async {
+                    final svc = ref.read(homeWidgetServiceProvider);
+                    await svc.syncPinnedNotes(notes);
+                    await svc.syncWidgetContent(
+                      notes: notes,
+                      database: ref.read(databaseProvider),
+                    );
+                  });
                 }
                 final sortedNotes = _sortOrder.sort(notes);
                 final filtered = _applyFilters(sortedNotes);

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -11,7 +12,11 @@ import 'l10n/generated/app_localizations.dart';
 
 import 'core/theme/app_theme.dart';
 import 'core/theme/app_motion.dart';
+import 'core/platform/android_intents.dart';
+import 'core/platform/home_widget_service.dart';
+import 'core/platform/local_reminder_scheduler.dart';
 import 'core/providers/biometric_provider.dart';
+import 'core/providers/database_provider.dart';
 import 'core/providers/talker_provider.dart';
 import 'core/providers/theme_provider.dart';
 import 'core/router.dart';
@@ -19,6 +24,9 @@ import 'core/commands/command_registry.dart';
 import 'core/widgets/command_palette.dart';
 import 'core/widgets/inactivity_detector.dart';
 import 'core/widgets/keyboard_shortcuts.dart';
+import 'data/repositories/note_repository.dart';
+import 'data/repositories/reminder_repository.dart';
+import 'data/tables/notes.dart';
 import 'features/security/frosted_shield.dart';
 import 'features/templates/template_picker_sheet.dart';
 import 'sync/sync_orchestrator.dart';
@@ -36,14 +44,130 @@ class NookApp extends ConsumerStatefulWidget {
 }
 
 class _NookAppState extends ConsumerState<NookApp> with WidgetsBindingObserver {
+  StreamSubscription<Uri?>? _widgetSub;
+  StreamSubscription<AndroidIntentPayload>? _intentSub;
+  final AndroidIntentService _intentService = const AndroidIntentService();
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _bindPlatformLaunches();
+  }
+
+  void _bindPlatformLaunches() {
+    final widgetService = ref.read(homeWidgetServiceProvider);
+    _widgetSub = widgetService.widgetClicks.listen(_handleWidgetUri);
+    _intentSub = _intentService.intents.listen((payload) {
+      unawaited(_handleIntentPayload(payload));
+    });
+
+    final scheduler = LocalReminderScheduler();
+    unawaited(
+      scheduler.initialize(
+        onAction: (response) async {
+          final actionId = response.actionId;
+          final notifId = response.id;
+          if (actionId == null || notifId == null || !mounted) return;
+          final db = ref.read(databaseProvider);
+          await ReminderRepository(db, scheduler: scheduler)
+              .handleNotificationAction(
+            notificationId: notifId,
+            actionId: actionId,
+          );
+        },
+      ).catchError((_) {}),
+    );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        final initialUri = await widgetService.getInitialLaunchUri();
+        if (initialUri != null) {
+          _handleWidgetUri(initialUri);
+          return;
+        }
+      } catch (_) {}
+
+      try {
+        final initialIntent = await _intentService.initialIntent();
+        if (initialIntent != null) {
+          await _handleIntentPayload(initialIntent);
+        }
+      } catch (_) {}
+    });
+  }
+
+  void _handleWidgetUri(Uri? uri) {
+    final route = HomeWidgetService.resolveRouteFromUri(uri);
+    if (route == null || !mounted) return;
+    ref.read(routerProvider).push(route);
+  }
+
+  Future<void> _handleIntentPayload(AndroidIntentPayload payload) async {
+    if (!mounted) return;
+
+    // Deep links (nook://note/<id>, nook://capture?type=…) arrive as a VIEW
+    // intent. The home-widget plugin only reports its own launch action, so
+    // plain deep links are resolved here.
+    for (final uri in payload.uris) {
+      if (!uri.startsWith('nook://')) continue;
+      final route = HomeWidgetService.resolveRouteFromUri(Uri.tryParse(uri));
+      if (route == null) continue;
+      unawaited(ref.read(routerProvider).push(route));
+      return;
+    }
+
+    if (!payload.isShare || !payload.hasContent) return;
+    final db = ref.read(databaseProvider);
+    final repo = NoteRepository(db);
+    final rawText = (payload.text ?? '').trim();
+    final uriText = payload.uris.isNotEmpty ? payload.uris.join('\n') : '';
+    final combined = [
+      if (rawText.isNotEmpty) rawText,
+      if (uriText.isNotEmpty) uriText,
+    ].join('\n\n');
+    final deltaJson = jsonEncode({
+      'document': {
+        'type': 'page',
+        'children': [
+          for (final line in combined.split('\n'))
+            {
+              'type': 'paragraph',
+              'data': {
+                'delta': [
+                  if (line.isNotEmpty) {'insert': line},
+                ],
+              },
+            },
+        ],
+      },
+    });
+    final note = await repo.createNote(
+      title: (payload.subject ?? payload.title ?? '').trim(),
+      type: NoteType.text,
+      deviceOriginId: 'local',
+      deltaContent: deltaJson,
+      plainText: combined,
+    );
+    if (!mounted) return;
+    unawaited(ref.read(routerProvider).push('/note/${note.id}'));
+  }
+
+  Future<void> _refreshWidgetOnResume() async {
+    try {
+      final db = ref.read(databaseProvider);
+      final notes = await NoteRepository(db).getAllNotes();
+      await ref.read(homeWidgetServiceProvider).syncWidgetContent(
+            notes: notes,
+            database: db,
+          );
+    } catch (_) {}
   }
 
   @override
   void dispose() {
+    _widgetSub?.cancel();
+    _intentSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -55,6 +179,7 @@ class _NookAppState extends ConsumerState<NookApp> with WidgetsBindingObserver {
     switch (state) {
       case AppLifecycleState.resumed:
         gate.onAppResumed();
+        unawaited(_refreshWidgetOnResume());
       case AppLifecycleState.paused:
         gate.onAppPaused();
         // Stop any active sync when the app is backgrounded — discovery

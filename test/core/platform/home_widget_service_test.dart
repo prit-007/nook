@@ -30,6 +30,10 @@ class _FakeBridge implements HomeWidgetBridge {
 
   @override
   Stream<Uri?> get widgetClicked => const Stream.empty();
+
+  @override
+  Future<T?> getWidgetData<T>(String id, {T? defaultValue}) async =>
+      saved[id] as T? ?? defaultValue;
 }
 
 Note _note(

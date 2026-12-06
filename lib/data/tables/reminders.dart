@@ -32,6 +32,11 @@ class Reminders extends Table {
   /// none | daily | weekly | monthly
   TextColumn get repeat => text().withDefault(const Constant('none'))();
   BoolColumn get enabled => boolean().withDefault(const Constant(true))();
+
+  /// Set when the user snoozes the reminder; the alarm is re-armed for this
+  /// instant instead of the original [fireAt].
+  DateTimeColumn get snoozedUntil => dateTime().nullable()();
+
   DateTimeColumn get createdAt => dateTime().clientDefault(DateTime.now)();
 
   @override

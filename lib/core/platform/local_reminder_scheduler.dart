@@ -15,6 +15,9 @@ class LocalReminderScheduler implements ReminderScheduler {
   final FlutterLocalNotificationsPlugin _plugin;
   bool _initialized = false;
 
+  static const String actionDone = 'done';
+  static const String actionSnooze15m = 'snooze_15m';
+
   static const AndroidNotificationDetails _androidChannel =
       AndroidNotificationDetails(
     'nook_reminders',
@@ -23,9 +26,31 @@ class LocalReminderScheduler implements ReminderScheduler {
     importance: Importance.high,
     priority: Priority.high,
     visibility: NotificationVisibility.private,
+    actions: <AndroidNotificationAction>[
+      AndroidNotificationAction(
+        actionDone,
+        'Done',
+        showsUserInterface: true,
+      ),
+      AndroidNotificationAction(
+        actionSnooze15m,
+        'Snooze 15m',
+        showsUserInterface: true,
+      ),
+    ],
   );
 
-  Future<void> _ensureInitialized() async {
+  void Function(NotificationResponse)? _onAction;
+
+  Future<void> initialize({void Function(NotificationResponse)? onAction}) =>
+      _ensureInitialized(onAction: onAction);
+
+  Future<void> _ensureInitialized({
+    void Function(NotificationResponse)? onAction,
+  }) async {
+    if (onAction != null) {
+      _onAction = onAction;
+    }
     if (_initialized) return;
     try {
       tzdata.initializeTimeZones();
@@ -42,6 +67,9 @@ class LocalReminderScheduler implements ReminderScheduler {
     const ios = DarwinInitializationSettings();
     await _plugin.initialize(
       const InitializationSettings(android: android, iOS: ios),
+      onDidReceiveNotificationResponse: (response) {
+        _onAction?.call(response);
+      },
     );
     _initialized = true;
   }
@@ -88,13 +116,26 @@ class LocalReminderScheduler implements ReminderScheduler {
         components = DateTimeComponents.dayOfMonthAndTime;
     }
 
+    final androidImpl = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    var scheduleMode = AndroidScheduleMode.inexactAllowWhileIdle;
+    if (androidImpl != null) {
+      try {
+        final canExact = await androidImpl.canScheduleExactNotifications();
+        if (canExact == true) {
+          scheduleMode = AndroidScheduleMode.exactAllowWhileIdle;
+        }
+      } catch (_) {}
+    }
+
     await _plugin.zonedSchedule(
       notificationId,
       title,
       body,
       matchDate,
       details,
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      payload: '$notificationId',
+      androidScheduleMode: scheduleMode,
       matchDateTimeComponents: components,
     );
   }

@@ -5,15 +5,16 @@ import 'package:nook/core/providers/voice_preference_provider.dart';
 
 void main() {
   group('F-Droid manifest & build flag compliance', () {
-    test('AndroidManifest.xml does not declare RECORD_AUDIO', () {
+    test('AndroidManifest.xml declares RECORD_AUDIO for opt-in voice capture',
+        () {
       final manifest = File('android/app/src/main/AndroidManifest.xml');
       expect(manifest.existsSync(), isTrue);
       final content = manifest.readAsStringSync();
       expect(
         content.contains('android.permission.RECORD_AUDIO'),
-        isFalse,
+        isTrue,
         reason:
-            'Main AndroidManifest.xml must not declare RECORD_AUDIO so F-Droid builds never request microphone permission.',
+            'Main AndroidManifest.xml must declare RECORD_AUDIO for opt-in voice dictation and audio memos.',
       );
     });
 

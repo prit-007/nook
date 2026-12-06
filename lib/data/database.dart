@@ -24,6 +24,7 @@ import 'tables/reminders.dart';
 import 'tables/templates.dart';
 import 'tables/trusted_devices.dart';
 import 'tables/sync_log.dart';
+import 'tables/drafts.dart';
 
 part 'database.g.dart';
 
@@ -40,12 +41,13 @@ part 'database.g.dart';
   Templates,
   TrustedDevices,
   SyncLog,
+  Drafts,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -95,6 +97,27 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(noteTags, noteTags.deletedAt);
             await m.addColumn(notes, notes.hlc);
             await m.addColumn(notebooks, notebooks.hlc);
+          }
+          if (from < 13) {
+            await m.createTable(drafts);
+            final attCols = await customSelect(
+              "PRAGMA table_info('attachments')",
+            ).get();
+            final hasDuration = attCols.any(
+              (r) => r.read<String>('name') == 'duration_ms',
+            );
+            if (!hasDuration) {
+              await m.addColumn(attachments, attachments.durationMs);
+            }
+            final remCols = await customSelect(
+              "PRAGMA table_info('reminders')",
+            ).get();
+            final hasSnoozed = remCols.any(
+              (r) => r.read<String>('name') == 'snoozed_until',
+            );
+            if (!hasSnoozed) {
+              await m.addColumn(reminders, reminders.snoozedUntil);
+            }
           }
         },
         beforeOpen: (details) async {

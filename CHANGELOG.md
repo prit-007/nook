@@ -5,6 +5,22 @@ All notable changes to Nook are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-05
+
+### Home-Screen Widget & One-Tap Capture
+- **Read-only scrollable note widget (`NookWidgetProvider` + `NookWidgetService`):** Displays a user-selected note (headings, paragraphs, checklists, images, and doodle thumbnails via `WidgetNotePreviewBuilder`) with one-tap capture buttons and an **Open** button (`nook://note/<id>` / `nook://capture?type=...`).
+- **Native widget configuration (`NookWidgetConfigActivity`):** Lets users pick which non-locked note to pin to each widget instance from a live index (`HomeWidgetKeys.noteIndex`).
+- **Floating Quick Capture overlay (`QuickCaptureActivity` + `QuickCaptureApp`):** Translucent capture card reachable from the home widget, 5 launcher shortcuts (`nook_shortcuts.xml`), and the Android Quick Settings tile (`NookQuickTileService`), respecting `VaultDbGateScreen` when DEK wrapping is enabled.
+- **Android share target & deep links (`MainActivity.kt` + `AndroidIntentService`):** Accepts `SEND` / `SEND_MULTIPLE` text and media shares directly into new Nook notes, and consumes `HomeWidgetService.getInitialLaunchUri()` / `widgetClicks` in `NookApp`.
+
+### Voice Notes, Reminders & Portability
+- **Voice memo recording & playback:** Added `VoiceMemoRecorder` (`record`) and `VoiceMemoPlayer` (`audioplayers`), `AttachmentType.audio` with `durationMs`, Audio Memo mode in `VoiceCaptureSheet`, and live amplitude bars in `ListeningWaveform`.
+- **Exact alarms & notification actions:** Enabled `RECEIVE_BOOT_COMPLETED` and `flutter_local_notifications` boot receivers, upgraded `LocalReminderScheduler` to `exactAllowWhileIdle` when permitted, and wired `Done` and `Snooze 15m` notification actions to `ReminderRepository.handleNotificationAction`.
+- **Drafts, plain-text export & offline mode (Schema v13):** Added local-only `Drafts` table (`DraftRepository`) for quick-capture auto-save/restore, `BulkExportFormat.plainText` (`.txt`) export, `UpdateChecker(offlineMode: true)` guard, updated Privacy copy, and `NookColors.typePastel` per-type pastel tokens.
+- **Bug fixes:** Added missing `RECORD_AUDIO` manifest declaration for opt-in voice capture, wired dead widget launch URIs, made schema v13 migrations idempotent, and corrected `docs/IMPLEMENTATION-PLAN.md` status accuracy.
+- **Widget & capture fixes:** Aligned the native widget contract with the published Dart payload (the scrollable body stayed empty because the block map key did not match), made the widget's **Sketch** and **Voice** buttons functional (inline voice-memo recording, doodle hand-off to the editor), routed plain `nook://` deep links into the app, required biometric unlock before the floating capture card can write, and skipped re-rendering widget blocks when no note changed.
+- **Linux build:** Voice-memo playback uses `audioplayers`, so Linux desktop builds now require the GStreamer development packages (`libgstreamer1.0-dev`, `libgstreamer-plugins-base1.0-dev`); CI installs them automatically.
+
 ## [1.0.0] - 2026-11-28
 
 ### Release Hardening & Security (Phases 1–2)
@@ -1104,7 +1120,10 @@ Editor UX upgrades, shape assist, checklist polish, and the CI release pipeline.
 - CI: GitHub Actions release pipeline with `softprops/action-gh-release`,
   tag-triggered APK builds, and auto-generated release notes.
 
-[Unreleased]: https://github.com/prit-007/nook/compare/v0.9.6...HEAD
+[Unreleased]: https://github.com/prit-007/nook/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/prit-007/nook/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/prit-007/nook/compare/v0.9.7...v1.0.0
+[0.9.7]: https://github.com/prit-007/nook/compare/v0.9.6...v0.9.7
 [0.9.6]: https://github.com/prit-007/nook/compare/v0.9.5...v0.9.6
 [0.9.5]: https://github.com/prit-007/nook/compare/v0.9.4...v0.9.5
 [0.9.4]: https://github.com/prit-007/nook/compare/v0.9.3...v0.9.4

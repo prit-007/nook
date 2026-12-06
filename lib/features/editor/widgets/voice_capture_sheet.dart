@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import '../../../core/platform/voice_capture_service.dart';
 import '../../../core/providers/voice_preference_provider.dart';
@@ -16,7 +19,10 @@ import '../../../core/theme/nook_tokens.dart';
 /// Before first use, shows a one-time disclosure explaining that voice uses
 /// the device's speech service (and recommending offline providers like
 /// Marmalade STT on Android). Returns `null` if the user declines or cancels.
-Future<String?> showVoiceCaptureSheet(BuildContext context) async {
+Future<String?> showVoiceCaptureSheet(
+  BuildContext context, {
+  Future<void> Function(String filePath, int durationMs)? onAudioSaved,
+}) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final voicePref = container.read(voicePreferenceProvider);
   if (!voicePref.disclosureAccepted) {
@@ -52,12 +58,14 @@ Future<String?> showVoiceCaptureSheet(BuildContext context) async {
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    builder: (_) => const _VoiceCaptureSheet(),
+    builder: (_) => _VoiceCaptureSheet(onAudioSaved: onAudioSaved),
   );
 }
 
 class _VoiceCaptureSheet extends ConsumerStatefulWidget {
-  const _VoiceCaptureSheet();
+  const _VoiceCaptureSheet({this.onAudioSaved});
+
+  final Future<void> Function(String filePath, int durationMs)? onAudioSaved;
 
   @override
   ConsumerState<_VoiceCaptureSheet> createState() => _VoiceCaptureSheetState();
@@ -65,11 +73,24 @@ class _VoiceCaptureSheet extends ConsumerStatefulWidget {
 
 class _VoiceCaptureSheetState extends ConsumerState<_VoiceCaptureSheet> {
   late final VoiceCaptureService _voiceService;
+  late final VoiceMemoRecorder _recorder;
+  late final VoiceMemoPlayer _player;
+
   String _transcript = '';
   String? _error;
   bool _initializing = true;
   bool _listening = false;
   bool _appendMode = true;
+  bool _audioMemoMode = false;
+  bool _recordingAudio = false;
+  bool _playingAudio = false;
+  String? _recordedPath;
+  DateTime? _recordStartedAt;
+  int _recordedDurationMs = 0;
+  List<double> _amplitudes = const [0.25, 0.25, 0.25, 0.25, 0.25];
+  StreamSubscription<double>? _ampSub;
+  StreamSubscription<void>? _playerCompleteSub;
+
   String _selectedLocale = 'System';
   int _offlineModelCount = 0;
 
@@ -79,6 +100,11 @@ class _VoiceCaptureSheetState extends ConsumerState<_VoiceCaptureSheet> {
   void initState() {
     super.initState();
     _voiceService = ref.read(voiceCaptureServiceProvider);
+    _recorder = ref.read(voiceMemoRecorderProvider);
+    _player = ref.read(voiceMemoPlayerProvider);
+    _playerCompleteSub = _player.onComplete.listen((_) {
+      if (mounted) setState(() => _playingAudio = false);
+    });
     unawaited(_loadOfflineModels());
     unawaited(_start());
   }
@@ -95,8 +121,110 @@ class _VoiceCaptureSheetState extends ConsumerState<_VoiceCaptureSheet> {
 
   @override
   void dispose() {
+    _ampSub?.cancel();
+    _playerCompleteSub?.cancel();
     unawaited(_voiceService.cancel());
+    if (_recordingAudio) {
+      unawaited(_recorder.stop());
+    }
+    unawaited(_player.stop());
     super.dispose();
+  }
+
+  Future<void> _switchMode(bool audioMemo) async {
+    if (_audioMemoMode == audioMemo) return;
+    setState(() {
+      _audioMemoMode = audioMemo;
+      _error = null;
+    });
+    if (audioMemo) {
+      await _voiceService.cancel();
+      if (mounted) {
+        setState(() {
+          _listening = false;
+          _initializing = false;
+        });
+      }
+    } else {
+      if (_recordingAudio) {
+        await _stopAudioRecording();
+      }
+      await _start();
+    }
+  }
+
+  Future<void> _startAudioRecording() async {
+    final hasPerm = await _recorder.hasPermission();
+    if (!hasPerm) {
+      if (mounted) {
+        setState(() {
+          _error =
+              'Microphone permission is required for audio memo recording.';
+        });
+      }
+      return;
+    }
+    final docs = await getApplicationDocumentsDirectory();
+    final dir = Directory(p.join(docs.path, 'audio_memos'));
+    if (!await dir.exists()) await dir.create(recursive: true);
+    final path = p.join(
+      dir.path,
+      'memo_${DateTime.now().millisecondsSinceEpoch}.m4a',
+    );
+    await _ampSub?.cancel();
+    _ampSub = _recorder.amplitudeStream.listen((amp) {
+      if (!mounted) return;
+      final next = List<double>.from(_amplitudes)
+        ..removeAt(0)
+        ..add(amp);
+      setState(() => _amplitudes = next);
+    });
+    await _recorder.start(path);
+    if (!mounted) return;
+    setState(() {
+      _recordingAudio = true;
+      _recordedPath = null;
+      _recordStartedAt = DateTime.now();
+      _recordedDurationMs = 0;
+      _error = null;
+    });
+  }
+
+  Future<void> _stopAudioRecording() async {
+    await _ampSub?.cancel();
+    final path = await _recorder.stop();
+    final elapsed = _recordStartedAt == null
+        ? 0
+        : DateTime.now().difference(_recordStartedAt!).inMilliseconds;
+    if (!mounted) return;
+    setState(() {
+      _recordingAudio = false;
+      _recordedPath = path;
+      _recordedDurationMs = elapsed;
+    });
+  }
+
+  Future<void> _togglePlayback() async {
+    final path = _recordedPath;
+    if (path == null) return;
+    if (_playingAudio) {
+      await _player.pause();
+      if (mounted) setState(() => _playingAudio = false);
+    } else {
+      await _player.play(path);
+      if (mounted) setState(() => _playingAudio = true);
+    }
+  }
+
+  Future<void> _saveAudioMemo() async {
+    final path = _recordedPath;
+    if (path == null) return;
+    if (widget.onAudioSaved != null) {
+      await widget.onAudioSaved!(path, _recordedDurationMs);
+    }
+    if (!mounted) return;
+    final secs = (_recordedDurationMs / 1000).clamp(1, 3600).round();
+    Navigator.of(context).pop('🎙️ Voice memo (${secs}s)');
   }
 
   Future<void> _start() async {
@@ -211,105 +339,195 @@ class _VoiceCaptureSheetState extends ConsumerState<_VoiceCaptureSheet> {
                 ),
           ),
           const SizedBox(height: 12),
-          ListeningWaveform(active: _listening),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: NookTokens.kSpacingSm,
-            runSpacing: NookTokens.kSpacingXs,
-            alignment: WrapAlignment.center,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Chip(
-                label: Text(
-                  _offlineModelCount > 0
-                      ? 'Offline model ($_offlineModelCount)'
-                      : 'System speech',
-                  style: const TextStyle(fontSize: NookTokens.kFontFloor),
-                ),
+              ChoiceChip(
+                label: const Text('Dictate'),
+                selected: !_audioMemoMode,
+                onSelected: (_) => unawaited(_switchMode(false)),
               ),
-              FilterChip(
-                label: const Text(
-                  'Append',
-                  style: TextStyle(fontSize: NookTokens.kFontFloor),
-                ),
-                selected: _appendMode,
-                onSelected: (v) => setState(() => _appendMode = v),
-              ),
-              ActionChip(
-                label: Text(
-                  _selectedLocale,
-                  style: const TextStyle(fontSize: NookTokens.kFontFloor),
-                ),
-                onPressed: () {
-                  final nextIdx =
-                      (_locales.indexOf(_selectedLocale) + 1) % _locales.length;
-                  setState(() => _selectedLocale = _locales[nextIdx]);
-                },
+              const SizedBox(width: 8),
+              ChoiceChip(
+                label: const Text('Audio Memo'),
+                selected: _audioMemoMode,
+                onSelected: (_) => unawaited(_switchMode(true)),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            constraints: const BoxConstraints(minHeight: 88, maxHeight: 200),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: scheme.outlineVariant),
-            ),
-            child: SingleChildScrollView(
-              child: Text(
-                _error ??
-                    (_transcript.isEmpty
-                        ? 'Speak naturally to dictate a note…'
-                        : _transcript),
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: _error != null
-                          ? scheme.error
-                          : (_transcript.isEmpty
-                              ? scheme.onSurfaceVariant
-                              : scheme.onSurface),
+          ListeningWaveform(
+            active: _listening || _recordingAudio,
+            amplitudes: _audioMemoMode ? _amplitudes : null,
+          ),
+          const SizedBox(height: 8),
+          if (_audioMemoMode) ...[
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  _error!,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: scheme.error, fontSize: 13),
+                ),
+              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                FilledButton.tonalIcon(
+                  onPressed: _recordingAudio
+                      ? _stopAudioRecording
+                      : _startAudioRecording,
+                  icon: HugeIcon(
+                    icon: _recordingAudio
+                        ? HugeIcons.strokeRoundedStop
+                        : HugeIcons.strokeRoundedMic01,
+                    size: 18,
+                    color: scheme.onSecondaryContainer,
+                  ),
+                  label: Text(_recordingAudio ? 'Stop' : 'Record'),
+                ),
+                if (_recordedPath != null && !_recordingAudio) ...[
+                  const SizedBox(width: 8),
+                  IconButton.filledTonal(
+                    tooltip: _playingAudio ? 'Pause' : 'Play',
+                    onPressed: _togglePlayback,
+                    icon: HugeIcon(
+                      icon: _playingAudio
+                          ? HugeIcons.strokeRoundedPause
+                          : HugeIcons.strokeRoundedPlay,
+                      size: 18,
+                      color: scheme.onSecondaryContainer,
                     ),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.of(context).pop(null),
+                    child: const Text('Cancel'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: (_recordedPath != null && !_recordingAudio)
+                        ? _saveAudioMemo
+                        : null,
+                    child: const Text('Save Memo'),
+                  ),
+                ),
+              ],
+            ),
+          ] else ...[
+            Wrap(
+              spacing: NookTokens.kSpacingSm,
+              runSpacing: NookTokens.kSpacingXs,
+              alignment: WrapAlignment.center,
+              children: [
+                Chip(
+                  label: Text(
+                    _offlineModelCount > 0
+                        ? 'Offline model ($_offlineModelCount)'
+                        : 'System speech',
+                    style: const TextStyle(fontSize: NookTokens.kFontFloor),
+                  ),
+                ),
+                FilterChip(
+                  label: const Text(
+                    'Append',
+                    style: TextStyle(fontSize: NookTokens.kFontFloor),
+                  ),
+                  selected: _appendMode,
+                  onSelected: (v) => setState(() => _appendMode = v),
+                ),
+                ActionChip(
+                  label: Text(
+                    _selectedLocale,
+                    style: const TextStyle(fontSize: NookTokens.kFontFloor),
+                  ),
+                  onPressed: () {
+                    final nextIdx = (_locales.indexOf(_selectedLocale) + 1) %
+                        _locales.length;
+                    setState(() => _selectedLocale = _locales[nextIdx]);
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              constraints: const BoxConstraints(minHeight: 88, maxHeight: 200),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: scheme.outlineVariant),
+              ),
+              child: SingleChildScrollView(
+                child: Text(
+                  _error ??
+                      (_transcript.isEmpty
+                          ? 'Speak naturally to dictate a note…'
+                          : _transcript),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: _error != null
+                            ? scheme.error
+                            : (_transcript.isEmpty
+                                ? scheme.onSurfaceVariant
+                                : scheme.onSurface),
+                      ),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => Navigator.of(context).pop(null),
-                  child: const Text('Cancel'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              if (_error != null)
+            const SizedBox(height: 16),
+            Row(
+              children: [
                 Expanded(
-                  child: FilledButton(
-                    onPressed: _start,
-                    child: const Text('Retry'),
-                  ),
-                )
-              else
-                Expanded(
-                  child: FilledButton(
-                    onPressed: _transcript.trim().isEmpty ? null : _finish,
-                    child: const Text('Use Text'),
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.of(context).pop(null),
+                    child: const Text('Cancel'),
                   ),
                 ),
-            ],
-          ),
+                const SizedBox(width: 12),
+                if (_error != null)
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: _start,
+                      child: const Text('Retry'),
+                    ),
+                  )
+                else
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: _transcript.trim().isEmpty ? null : _finish,
+                      child: const Text('Use Text'),
+                    ),
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
-/// Animated 5-bar voice waveform indicator shown during active dictation.
+/// Animated 5-bar voice waveform indicator shown during active dictation
+/// or audio memo recording.
 class ListeningWaveform extends StatefulWidget {
-  const ListeningWaveform({super.key, required this.active});
+  const ListeningWaveform({
+    super.key,
+    required this.active,
+    this.amplitudes,
+  });
 
   final bool active;
+  final List<double>? amplitudes;
 
   @override
   State<ListeningWaveform> createState() => _ListeningWaveformState();
@@ -360,6 +578,7 @@ class _ListeningWaveformState extends State<ListeningWaveform>
             painter: _WaveformPainter(
               phase: widget.active ? _controller.value : 0.0,
               active: widget.active,
+              amplitudes: widget.amplitudes,
               color: widget.active ? scheme.primary : scheme.outlineVariant,
             ),
           );
@@ -374,11 +593,13 @@ class _WaveformPainter extends CustomPainter {
     required this.phase,
     required this.active,
     required this.color,
+    this.amplitudes,
   });
 
   final double phase;
   final bool active;
   final Color color;
+  final List<double>? amplitudes;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -390,9 +611,15 @@ class _WaveformPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
 
     for (var i = 0; i < barCount; i++) {
-      final amp = active
-          ? 0.35 + 0.65 * (0.5 + 0.5 * math.sin(phase * 2 * math.pi + i * 1.1))
-          : 0.25;
+      final double amp;
+      if (amplitudes != null && i < amplitudes!.length) {
+        amp = active ? amplitudes![i].clamp(0.2, 1.0) : 0.25;
+      } else {
+        amp = active
+            ? 0.35 +
+                0.65 * (0.5 + 0.5 * math.sin(phase * 2 * math.pi + i * 1.1))
+            : 0.25;
+      }
       final barHeight = size.height * amp;
       final x = i * (barWidth + gap);
       final y = (size.height - barHeight) / 2;
@@ -410,6 +637,7 @@ class _WaveformPainter extends CustomPainter {
   bool shouldRepaint(covariant _WaveformPainter oldDelegate) {
     return oldDelegate.phase != phase ||
         oldDelegate.active != active ||
-        oldDelegate.color != color;
+        oldDelegate.color != color ||
+        oldDelegate.amplitudes != amplitudes;
   }
 }

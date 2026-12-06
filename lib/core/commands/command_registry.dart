@@ -168,6 +168,13 @@ List<NookCommand> buildDefaultCommands(CommandPaletteActions actions) {
       onRun: (context) => context.go('/settings'),
     ),
     NookCommand(
+      id: 'widgets',
+      title: 'Open home screen widgets',
+      keywords: 'widget launcher pin quick capture reminders mockup',
+      icon: HugeIcons.strokeRoundedDashboardSquare01,
+      onRun: (context) => context.push('/settings/widgets'),
+    ),
+    NookCommand(
       id: 'security',
       title: 'Open security settings',
       keywords: 'lock pin vault biometric',

@@ -22,6 +22,9 @@ class _FakeChecker implements UpdateChecker {
   int calls = 0;
 
   @override
+  bool get offlineMode => false;
+
+  @override
   Future<GithubRelease?> fetchLatestRelease({
     String owner = UpdateChecker.defaultOwner,
     String repo = UpdateChecker.defaultRepo,
@@ -32,6 +35,9 @@ class _FakeChecker implements UpdateChecker {
 }
 
 class _ThrowingChecker implements UpdateChecker {
+  @override
+  bool get offlineMode => false;
+
   @override
   Future<GithubRelease?> fetchLatestRelease({
     String owner = UpdateChecker.defaultOwner,

@@ -80,19 +80,18 @@ Three clauses, three promises:
 
 ## Status
 
-🚧 **Alpha — v0.9.6** — Phases 0–4 complete (foundation, core notes,
-checklists + doodles, theming, security). Sync (Phase 5) is implemented on
-**libp2p over UDX** with a stable keystore identity, an own mDNS discovery
-fork, pairing codes on both devices, and categorized failure outcomes. Legacy
-TCP remains as a fallback. Soft-delete Bin, vault export/import, in-app log
-viewer, and Windows/Linux installers are in place.
+🚧 **v1.1.0** — Encrypted local-first notes, home-screen note widget, floating
+Quick Capture (`QuickCaptureActivity`, app shortcuts, Quick Settings tile,
+Android share target), voice memos with live waveform, exact-alarm reminders
+with Done/Snooze actions, libp2p/UDX peer sync, soft-delete Bin, vault
+export/import, in-app log viewer, and Windows/Linux installers.
 
 > ⚠️ **Sync is still in testing/development.** The loopback transport and
 > orchestrator tests are green, but physical-device sync has not yet been
 > validated on real hardware, and mDNS discovery is unproven on some Android
 > stacks. Do not rely on sync for anything you cannot afford to lose.
 
-Current `pubspec.yaml` version: **0.9.6+18**. See
+Current `pubspec.yaml` version: **1.1.0+21**. See
 [`docs/IMPLEMENTATION-CHECKLIST.md`](docs/IMPLEMENTATION-CHECKLIST.md).
 
 ## Features

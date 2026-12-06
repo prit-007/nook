@@ -240,6 +240,12 @@ class _DesktopNavigationSidebarState
                   onTap: () => context.push('/tasks'),
                 ),
                 _SidebarItem(
+                  icon: HugeIcons.strokeRoundedDashboardSquare01,
+                  label: 'Widgets',
+                  isSelected: false,
+                  onTap: () => context.push('/settings/widgets'),
+                ),
+                _SidebarItem(
                   icon: HugeIcons.strokeRoundedArchive,
                   label: 'Archive',
                   isSelected: false,

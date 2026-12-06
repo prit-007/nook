@@ -194,6 +194,88 @@ class ReminderRepository {
     await _scheduler.cancel(notificationIdFor(id));
   }
 
+  /// Snoozes a reminder by [delay] (default 15 minutes), persisting
+  /// `snoozedUntil` and re-arming the notification.
+  Future<void> snooze(
+    String id, {
+    Duration delay = const Duration(minutes: 15),
+  }) async {
+    final row = await (_db.select(_db.reminders)..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
+    if (row == null) return;
+    final until = _clock().add(delay);
+    await (_db.update(_db.reminders)..where((t) => t.id.equals(id))).write(
+      RemindersCompanion(
+        snoozedUntil: Value(until),
+        enabled: const Value(true),
+      ),
+    );
+    await _scheduler.schedule(
+      notificationId: notificationIdFor(id),
+      title: row.title,
+      body: row.body.isEmpty ? 'Nook reminder' : row.body,
+      fireAt: until,
+      repeat: ReminderRepeat.none,
+    );
+  }
+
+  /// Marks a reminder done. Repeating reminders advance to their next fire
+  /// instant; one-shot reminders are disabled.
+  Future<void> markDone(String id) async {
+    final row = await (_db.select(_db.reminders)..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
+    if (row == null) return;
+    await _scheduler.cancel(notificationIdFor(id));
+    final repeat = ReminderRepeat.fromDb(row.repeat);
+    if (repeat == ReminderRepeat.none) {
+      await (_db.update(_db.reminders)..where((t) => t.id.equals(id))).write(
+        const RemindersCompanion(
+          enabled: Value(false),
+          snoozedUntil: Value(null),
+        ),
+      );
+      return;
+    }
+    var next = nextFireAt(row.fireAt, repeat);
+    final now = _clock();
+    while (!next.isAfter(now)) {
+      next = nextFireAt(next, repeat);
+    }
+    await (_db.update(_db.reminders)..where((t) => t.id.equals(id))).write(
+      RemindersCompanion(
+        fireAt: Value(next),
+        snoozedUntil: const Value(null),
+        enabled: const Value(true),
+      ),
+    );
+    await _scheduler.schedule(
+      notificationId: notificationIdFor(id),
+      title: row.title,
+      body: row.body.isEmpty ? 'Nook reminder' : row.body,
+      fireAt: next,
+      repeat: repeat,
+    );
+  }
+
+  /// Dispatches a notification action (`done` or `snooze_15m`) for the
+  /// reminder whose deterministic notification id matches [notificationId].
+  Future<void> handleNotificationAction({
+    required int notificationId,
+    required String actionId,
+  }) async {
+    final all = await (_db.select(_db.reminders)).get();
+    for (final row in all) {
+      if (notificationIdFor(row.id) == notificationId) {
+        if (actionId == 'done') {
+          await markDone(row.id);
+        } else if (actionId == 'snooze_15m') {
+          await snooze(row.id);
+        }
+        return;
+      }
+    }
+  }
+
   /// Cancels all reminders for a note (e.g. when the note is deleted).
   Future<void> cancelAllForNote(String noteId) async {
     final rows = await (_db.select(_db.reminders)

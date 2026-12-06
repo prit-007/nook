@@ -201,6 +201,15 @@ class SettingsScreen extends ConsumerWidget {
                 },
               ),
               _SettingsTile(
+                icon: HugeIcons.strokeRoundedDashboardSquare01,
+                title: 'Home Screen Widgets',
+                value: '3 widgets · Mockups',
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  context.push('/settings/widgets');
+                },
+              ),
+              _SettingsTile(
                 icon: HugeIcons.strokeRoundedCheckList,
                 title: 'Open Tasks',
                 value: 'Cross-note checklists',

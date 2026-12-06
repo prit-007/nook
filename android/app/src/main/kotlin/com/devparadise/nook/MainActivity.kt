@@ -1,7 +1,9 @@
 package com.devparadise.nook
 
 import android.Manifest
+import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -31,6 +33,9 @@ class MainActivity : FlutterFragmentActivity() {
     private val MULTICAST_CHANNEL = "com.nook/multicast_lock"
     private val WIFI_DIRECT_CHANNEL = "com.nook/wifi_direct"
     private val WIFI_DIRECT_EVENTS = "com.nook/wifi_direct/events"
+    private val INTENTS_CHANNEL = "com.nook/intents"
+    private val INTENTS_EVENTS = "com.nook/intents/events"
+    private val WIDGETS_CHANNEL = "com.nook/widgets"
     private val REQUEST_CODE_NEARBY = 1001
 
     private companion object {
@@ -40,9 +45,72 @@ class MainActivity : FlutterFragmentActivity() {
     private var pendingPermissionsResult: MethodChannel.Result? = null
     private var multicastLock: WifiManager.MulticastLock? = null
     private var wifiDirect: WifiDirectManager? = null
+    private var intentsSink: EventChannel.EventSink? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        // Incoming intent channel — share targets and deep links. The initial
+        // launch intent is fetched once; later intents are pushed over the
+        // event channel so the Dart side can react without a restart.
+        EventChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            INTENTS_EVENTS,
+        ).setStreamHandler(object : EventChannel.StreamHandler {
+            override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+                intentsSink = events
+            }
+
+            override fun onCancel(arguments: Any?) {
+                intentsSink = null
+            }
+        })
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            INTENTS_CHANNEL,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "getInitialIntent" -> result.success(intentPayload(intent))
+                else -> result.notImplemented()
+            }
+        }
+
+        // Home-screen widget pinning channel (Android 8.0+ / API 26+).
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            WIDGETS_CHANNEL,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "isPinSupported" -> {
+                    val supported = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        AppWidgetManager.getInstance(this).isRequestPinAppWidgetSupported
+                    } else {
+                        false
+                    }
+                    result.success(supported)
+                }
+                "requestPinWidget" -> {
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+                        result.success(false)
+                        return@setMethodCallHandler
+                    }
+                    val name = call.argument<String>("provider")
+                    val cls: Class<*> = when (name) {
+                        "NookQuickCaptureWidgetProvider" -> NookQuickCaptureWidgetProvider::class.java
+                        "NookRemindersWidgetProvider" -> NookRemindersWidgetProvider::class.java
+                        else -> NookWidgetProvider::class.java
+                    }
+                    val manager = AppWidgetManager.getInstance(this)
+                    if (!manager.isRequestPinAppWidgetSupported) {
+                        result.success(false)
+                        return@setMethodCallHandler
+                    }
+                    val ok = manager.requestPinAppWidget(ComponentName(this, cls), null, null)
+                    result.success(ok)
+                }
+                else -> result.notImplemented()
+            }
+        }
 
         // Window flags channel (screenshot blocker)
         MethodChannel(
@@ -185,7 +253,36 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onDestroy() {
         wifiDirect?.deinit()
         wifiDirect = null
+        intentsSink = null
         super.onDestroy()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intentsSink?.success(intentPayload(intent))
+    }
+
+    /// Normalises an Android intent into a plain map the Dart side can read.
+    private fun intentPayload(intent: Intent?): Map<String, Any?> {
+        if (intent == null) return emptyMap()
+        val payload = mutableMapOf<String, Any?>()
+        payload["action"] = intent.action
+        intent.getStringExtra(Intent.EXTRA_TEXT)?.let { payload["text"] = it }
+        intent.getStringExtra(Intent.EXTRA_SUBJECT)?.let { payload["subject"] = it }
+        intent.getStringExtra(Intent.EXTRA_TITLE)?.let { payload["title"] = it }
+
+        val uris = mutableListOf<String>()
+        intent.clipData?.let { clip ->
+            for (index in 0 until clip.itemCount) {
+                clip.getItemAt(index).uri?.let { uris.add(it.toString()) }
+            }
+        }
+        @Suppress("DEPRECATION")
+        intent.data?.let { uris.add(it.toString()) }
+        if (uris.isNotEmpty()) payload["uris"] = uris
+
+        return payload
     }
 
     private fun hasNearbyPermissions(): Boolean {
