@@ -80,10 +80,12 @@ Three clauses, three promises:
 
 ## Status
 
-🚧 **v1.1.0** — Encrypted local-first notes, home-screen note widget, floating
-Quick Capture (`QuickCaptureActivity`, app shortcuts, Quick Settings tile,
-Android share target), voice memos with live waveform, exact-alarm reminders
-with Done/Snooze actions, libp2p/UDX peer sync, soft-delete Bin, vault
+🚧 **v1.1.0** — Encrypted local-first notes, three home-screen widgets
+(Material You pinned-note widget, Quick Capture Strip, Upcoming Reminders),
+floating Quick Capture (`QuickCaptureActivity`, app shortcuts, Quick Settings
+tile, Android share target), a live mockups gallery with in-app widget
+pinning, voice memos with live waveform, exact-alarm reminders with
+Done/Snooze actions, libp2p/UDX peer sync, soft-delete Bin, vault
 export/import, in-app log viewer, and Windows/Linux installers.
 
 > ⚠️ **Sync is still in testing/development.** The loopback transport and

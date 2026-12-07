@@ -5,13 +5,18 @@ All notable changes to Nook are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.1.0] - 2026-12-05
+## [1.1.0] - 2026-12-07
 
-### Home-Screen Widget & One-Tap Capture
+### Home-Screen Widgets & One-Tap Capture
 - **Read-only scrollable note widget (`NookWidgetProvider` + `NookWidgetService`):** Displays a user-selected note (headings, paragraphs, checklists, images, and doodle thumbnails via `WidgetNotePreviewBuilder`) with one-tap capture buttons and an **Open** button (`nook://note/<id>` / `nook://capture?type=...`).
+- **Material You widget (Android 12+):** Dynamic-colour palette via `values-v31` / `values-night-v31`, per-widget note selection, tappable rows that open the note in the app, a responsive layout and a themed configuration picker.
+- **Quick Capture Strip widget (`NookQuickCaptureWidgetProvider`):** A home-screen strip for capturing a thought, task, sketch, voice memo or reminder without opening the app.
+- **Upcoming Reminders widget (`NookRemindersWidgetProvider` + `NookRemindersWidgetService`):** Scrollable list of the next scheduled reminders, backed by the reminder repository.
+- **Live mockups gallery & in-app pinning (`widgets_gallery_screen.dart`):** Browse interactive mockups of every widget and pin them to the home screen from inside Nook.
 - **Native widget configuration (`NookWidgetConfigActivity`):** Lets users pick which non-locked note to pin to each widget instance from a live index (`HomeWidgetKeys.noteIndex`).
 - **Floating Quick Capture overlay (`QuickCaptureActivity` + `QuickCaptureApp`):** Translucent capture card reachable from the home widget, 5 launcher shortcuts (`nook_shortcuts.xml`), and the Android Quick Settings tile (`NookQuickTileService`), respecting `VaultDbGateScreen` when DEK wrapping is enabled.
 - **Android share target & deep links (`MainActivity.kt` + `AndroidIntentService`):** Accepts `SEND` / `SEND_MULTIPLE` text and media shares directly into new Nook notes, and consumes `HomeWidgetService.getInitialLaunchUri()` / `widgetClicks` in `NookApp`.
+- **Widget & capture test suite:** Added `widget_contract_test.dart` (Dart ↔ Kotlin payload contract), `widget_structure_test.dart` (native layout/manifest structure and data contract) and `home_widget_preview_test.dart` (visual expectations of the widget card in light and dark mode).
 
 ### Voice Notes, Reminders & Portability
 - **Voice memo recording & playback:** Added `VoiceMemoRecorder` (`record`) and `VoiceMemoPlayer` (`audioplayers`), `AttachmentType.audio` with `durationMs`, Audio Memo mode in `VoiceCaptureSheet`, and live amplitude bars in `ListeningWaveform`.
