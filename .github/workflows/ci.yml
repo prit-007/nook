@@ -368,6 +368,15 @@ jobs:
             on
           ' CHANGELOG.md > release-body.md
 
+      - name: Generate release checksums
+        shell: bash
+        run: |
+          cd release
+          find . -type f ! -name 'SHA256SUMS.txt' -print0 \
+            | sort -z \
+            | xargs -0 sha256sum > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
       - name: Create Release and Upload Assets
         uses: softprops/action-gh-release@v2
         with:
@@ -375,6 +384,7 @@ jobs:
           allowUpdates: true
           update_release_body: true
           files: |
+            release/SHA256SUMS.txt
             release/apks/**/*.apk
             release/windows/**/*.zip
             release/windows/**/*.exe
