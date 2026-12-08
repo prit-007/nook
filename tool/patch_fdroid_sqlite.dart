@@ -185,6 +185,7 @@ void _patchSqlite3Hook(String opensslDir) {
       '            ...additionalIncludes,\n'
       '          }.toList(),';
   const definesMarker = '          defines: defines,';
+  const flagsMarker = '            ...additionalFlags,';
   const libDirsMarker =
       '          libraryDirectories: [...additionalLibraryDirectories],';
   const librariesMarker = '            ...additionalLibraries,';
@@ -193,6 +194,7 @@ void _patchSqlite3Hook(String opensslDir) {
     marker,
     includesMarker,
     definesMarker,
+    flagsMarker,
     libDirsMarker,
     librariesMarker
   ]) {
@@ -247,6 +249,11 @@ void _patchSqlite3Hook(String opensslDir) {
     '              ? defines\n'
     '              : (Map<String, String?>.of(defines)\n'
     '                ..remove(\'SQLITE_HAS_CODEC\')),',
+  );
+  content = content.replaceFirst(
+    flagsMarker,
+    '            if (nookOpensslLink) \'-Wl,--undefined-version\',\n'
+    '            ...additionalFlags,',
   );
   content = content.replaceFirst(
     libDirsMarker,
