@@ -310,17 +310,21 @@ class NookWidgetProvider : AppWidgetProvider() {
                     }
                 }
 
-                WidgetBlock.KIND_PARAGRAPH,
-                else -> {
-                    views.setViewVisibility(R.id.nook_row_heading, View.GONE)
-                    views.setViewVisibility(R.id.nook_row_check, View.GONE)
-                    views.setViewVisibility(R.id.nook_row_image, View.GONE)
-                    views.setViewVisibility(R.id.nook_row_text, View.VISIBLE)
-                    views.setTextViewText(R.id.nook_row_text, block.text)
-                }
+                WidgetBlock.KIND_PARAGRAPH -> textRow(views, block)
+
+                else -> textRow(views, block)
             }
 
             return views
+        }
+
+        /** Renders a plain text row. */
+        private fun textRow(views: RemoteViews, block: WidgetBlock) {
+            views.setViewVisibility(R.id.nook_row_heading, View.GONE)
+            views.setViewVisibility(R.id.nook_row_check, View.GONE)
+            views.setViewVisibility(R.id.nook_row_image, View.GONE)
+            views.setViewVisibility(R.id.nook_row_text, View.VISIBLE)
+            views.setTextViewText(R.id.nook_row_text, block.text)
         }
 
         /** Decodes (and downsamples) an on-disk image for the widget row. */

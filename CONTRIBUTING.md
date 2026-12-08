@@ -14,7 +14,7 @@ environment and land your first change.
 
 ## Prerequisites
 
-- Flutter **stable** 3.44.x (CI pins `3.44.8`) with Dart `>=3.6.0`
+- Flutter **stable** 3.50.x (CI pins `3.50.2`) with Dart `>=3.6.0`
 - A working `flutter doctor` (Android toolchain for APK builds)
 
 ## Setting up the project
@@ -32,7 +32,7 @@ dart run tool/patch_appflowy_editor.dart
 dart run tool/patch_talker_flutter.dart
 
 # 4. Generate Drift / Freezed / Riverpod code
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 
 # 5. Smoke-test the app
 flutter run
@@ -69,7 +69,7 @@ Run **before** tests, analysis, or any build:
 
 ```bash
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 ```
 
 Generated files (`*.g.dart`, `*.freezed.dart`, `*.drift.dart`) are gitignored

@@ -10,7 +10,7 @@ set -euo pipefail
 
 flutter config --no-analytics
 flutter pub get --enforce-lockfile
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 
 # Drop the 16 KB max-page-size linker flag from jni's CMake config so the
 # final APK layout matches the F-Droid buildserver's expectations.

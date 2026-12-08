@@ -64,7 +64,7 @@ Declared in `android/app/src/main/AndroidManifest.xml`:
 ```bash
 # Clean and prepare code generation
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 
 # Build release App Bundle with code obfuscation and debug symbols
 flutter build appbundle --release --obfuscate --split-debug-info=build/symbols

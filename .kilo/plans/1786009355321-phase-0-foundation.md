@@ -19,14 +19,14 @@ Deliver a working, testable, encrypted foundation that the rest of the app build
 - Verify `analysis_options.yaml` rules (single quotes, `avoid_print: true`, generated files excluded).
 - CI already mirrors local commands: `dart format` → `flutter analyze` → `flutter test`.
 - Add `flutter test --coverage` to CI if not present (it is present in ci.yml).
-- Ensure `flutter pub get` and `dart run build_runner build --delete-conflicting-outputs` run before analysis/tests in CI (already present).
+- Ensure `flutter pub get` and `dart run build_runner build` run before analysis/tests in CI (already present).
 
 ### 2. Drift schema + migrations + FTS
 - Create `lib/data/tables/`: `notebooks.dart`, `notes.dart`, `checklist_items.dart`, `attachments.dart`, `tags.dart`, `note_tags.dart`, `sync_log.dart`.
 - Create `lib/data/database.dart` with `AppDatabase extends _$AppDatabase`, schemaVersion 1.
 - Add FTS5 virtual table `notes_fts` in `MigrationStrategy.onCreate` (index `title` + `plain_text`).
 - Add `plain_text` denormalized column to `Notes` (regenerated from document JSON on save).
-- Run `dart run build_runner build --delete-conflicting-outputs` to generate `*.g.dart` / `*.drift.dart`.
+- Run `dart run build_runner build` to generate `*.g.dart` / `*.drift.dart`.
 - Verify with in-memory unit test: `NativeDatabase.memory()`, create each table, insert row, read back.
 
 ### 3. Encrypted DB bootstrap

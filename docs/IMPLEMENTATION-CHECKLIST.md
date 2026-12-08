@@ -3,7 +3,7 @@
 > **How to use:** Check off tasks as you complete them. Each task lists the files to create/modify and the validation command to run. Move the `[ ]` → `[x]` when done. Update the status table at the top of each phase when a phase is fully complete.
 >
 > **Project state:** v1.1.0+21, single-package Flutter app (Dart 3.14.2 / `>=3.6.0`, Flutter 3.50.2).
-> **CI gates:** `flutter pub get` → `dart run build_runner build --delete-conflicting-outputs` → `dart format --output=none --set-exit-if-changed .` → `flutter analyze` → `flutter test --coverage -x network`
+> **CI gates:** `flutter pub get` → `dart run build_runner build` → `dart format --output=none --set-exit-if-changed .` → `flutter analyze` → `flutter test --coverage -x network`
 
 ---
 
@@ -442,7 +442,7 @@
 1. Each agent works in its own git worktree and branch, with a small PR per task.
 2. Write interfaces and fakes in Phase 0 so lanes can code against fakes instead of waiting on each other.
 3. Allocate schema migration numbers centrally and merge them in order (DATA lane owns this).
-4. Don't commit regenerated `*.g.dart` conflicts. Rebuild after merge with `dart run build_runner build --delete-conflicting-outputs`.
+4. Don't commit regenerated `*.g.dart` conflicts. Rebuild after merge with `dart run build_runner build`.
 5. **TDD is mandatory on every task.** Write/edit the failing test before any implementation code. A task is not complete until its test was written, failed, then passed after implementation. A text-only agent can use ASCII layout snapshots for visual checks (`test/helpers/ascii_layout.dart`).
 6. During each phase, tests are created or edited for every task — never skipped. The test file is the first file touched for any new feature or bug fix.
 
@@ -467,7 +467,7 @@
 
 ```bash
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 dart format --output=none --set-exit-if-changed .
 flutter analyze
 flutter test --coverage -x network

@@ -180,8 +180,10 @@ void _patchSqlite3Hook(String opensslDir) {
 
   const marker = '        final library = CBuilder.library(\n'
       '          name: \'sqlite3\',';
-  const includesMarker =
-      '          includes: [p.dirname(sourceFile), ...additionalIncludes],';
+  const includesMarker = '          includes: {\n'
+      '            for (final source in sourceFiles) p.dirname(source),\n'
+      '            ...additionalIncludes,\n'
+      '          }.toList(),';
   const libDirsMarker =
       '          libraryDirectories: [...additionalLibraryDirectories],';
   const librariesMarker = '            ...additionalLibraries,';
@@ -233,8 +235,11 @@ void _patchSqlite3Hook(String opensslDir) {
   content = content.replaceFirst(marker, '$opensslBlock$marker');
   content = content.replaceFirst(
     includesMarker,
-    '          includes: [p.dirname(sourceFile), '
-    '...additionalIncludes, ...nookOpensslIncludes],',
+    '          includes: {\n'
+    '            for (final source in sourceFiles) p.dirname(source),\n'
+    '            ...additionalIncludes,\n'
+    '            ...nookOpensslIncludes,\n'
+    '          }.toList(),',
   );
   content = content.replaceFirst(
     libDirsMarker,

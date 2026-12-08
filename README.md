@@ -166,7 +166,7 @@ which uploads all of these to the GitHub release when their builds succeed:
 
 ```bash
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 flutter run
 ```
 
