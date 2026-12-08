@@ -4,7 +4,7 @@
 
     Layout (top → bottom):
       1. header — note-type badge (tappable to switch note), note title, "Open" pill,
-      2. the pinned note itself as a scrollable, read-only list (collapsed in compact 1-row mode),
+      2. the pinned note itself as a read-only list of its blocks (collapsed in compact 1-row mode),
       3. a row of five one-tap capture buttons in the thumb zone.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -67,28 +67,19 @@
         android:layout_marginTop="10dp"
         android:background="@color/nook_widget_divider" />
 
-    <FrameLayout
+    <LinearLayout
         android:id="@+id/nook_widget_body_container"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <ListView
-            android:id="@+id/nook_widget_list"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:divider="@null"
-            android:dividerHeight="0dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp"
-            android:scrollbars="none" />
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp">
 
         <TextView
-            android:id="@+id/nook_widget_empty"
+            android:id="@+id/nook_widget_excerpt"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
             android:gravity="center"
             android:lineSpacingExtra="3dp"
             android:paddingTop="18dp"
@@ -96,7 +87,7 @@
             android:text="@string/nook_widget_empty"
             android:textColor="@color/nook_widget_on_surface_variant"
             android:textSize="13sp" />
-    </FrameLayout>
+    </LinearLayout>
 
     <View
         android:layout_width="match_parent"

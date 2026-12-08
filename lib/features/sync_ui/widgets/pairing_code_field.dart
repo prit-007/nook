@@ -1,4 +1,8 @@
-import 'package:flutter/material.dart';
+// pin_code_fields still looks up a legacy Flutter Material widget ancestor.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy_material
+    show Material, MaterialType;
+import 'package:material_ui/material_ui.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 
 /// Read-only [PinCodeTextField] that renders a pairing code cell-by-cell.
@@ -50,41 +54,44 @@ class _PairingCodeFieldState extends State<PairingCodeField> {
     final borderColor =
         widget.accentColor ?? scheme.outlineVariant.withValues(alpha: 0.3);
 
-    return PinCodeTextField(
-      appContext: context,
-      length: widget.code.length,
-      controller: _controller,
-      readOnly: true,
-      enabled: true,
-      showCursor: false,
-      enablePinAutofill: false,
-      autoDisposeControllers: false,
-      autoDismissKeyboard: true,
-      keyboardType: TextInputType.number,
-      beforeTextPaste: (_) => false,
-      onTap: widget.onTap,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      pinTheme: PinTheme.defaults(
-        shape: PinCodeFieldShape.box,
-        borderRadius: BorderRadius.circular(16),
-        fieldHeight: 58,
-        fieldWidth: 42,
-        borderWidth: 1.5,
-        activeBorderWidth: 1.5,
-        selectedBorderWidth: 1.5,
-        inactiveBorderWidth: 1.5,
-        fieldOuterPadding: const EdgeInsets.symmetric(horizontal: 3),
-        activeColor: borderColor,
-        selectedColor: borderColor,
-        inactiveColor: borderColor,
-        activeFillColor: scheme.surfaceContainerHighest,
-        selectedFillColor: scheme.surfaceContainerHighest,
-        inactiveFillColor: scheme.surfaceContainerHighest,
-      ),
-      textStyle: TextStyle(
-        fontSize: 20,
-        fontWeight: FontWeight.w900,
-        color: scheme.onSurface,
+    return legacy_material.Material(
+      type: legacy_material.MaterialType.transparency,
+      child: PinCodeTextField(
+        appContext: context,
+        length: widget.code.length,
+        controller: _controller,
+        readOnly: true,
+        enabled: true,
+        showCursor: false,
+        enablePinAutofill: false,
+        autoDisposeControllers: false,
+        autoDismissKeyboard: true,
+        keyboardType: TextInputType.number,
+        beforeTextPaste: (_) => false,
+        onTap: widget.onTap,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        pinTheme: PinTheme.defaults(
+          shape: PinCodeFieldShape.box,
+          borderRadius: BorderRadius.circular(16),
+          fieldHeight: 58,
+          fieldWidth: 42,
+          borderWidth: 1.5,
+          activeBorderWidth: 1.5,
+          selectedBorderWidth: 1.5,
+          inactiveBorderWidth: 1.5,
+          fieldOuterPadding: const EdgeInsets.symmetric(horizontal: 3),
+          activeColor: borderColor,
+          selectedColor: borderColor,
+          inactiveColor: borderColor,
+          activeFillColor: scheme.surfaceContainerHighest,
+          selectedFillColor: scheme.surfaceContainerHighest,
+          inactiveFillColor: scheme.surfaceContainerHighest,
+        ),
+        textStyle: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w900,
+          color: scheme.onSurface,
+        ),
       ),
     );
   }

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
@@ -259,7 +259,10 @@ class _QuickCaptureSheetState extends ConsumerState<_QuickCaptureSheet> {
       );
       return;
     }
-    if (_type != 'voice' && title.isEmpty && body.isEmpty) {
+    if (_type != 'voice' &&
+        _type != 'doodle' &&
+        title.isEmpty &&
+        body.isEmpty) {
       await SystemNavigator.pop();
       return;
     }
@@ -269,7 +272,12 @@ class _QuickCaptureSheetState extends ConsumerState<_QuickCaptureSheet> {
       final db = ref.read(databaseProvider);
       final noteRepo = NoteRepository(db);
       final effectiveTitle = switch (_type) {
-        'voice' => title.isNotEmpty ? title : 'Voice memo',
+        'voice' => title.isNotEmpty
+            ? title
+            : (body.isNotEmpty ? body.split('\n').first.trim() : 'Voice memo'),
+        'doodle' => title.isNotEmpty
+            ? title
+            : (body.isNotEmpty ? body.split('\n').first.trim() : 'Sketch'),
         _ => title.isNotEmpty ? title : body.split('\n').first.trim(),
       };
 
@@ -357,8 +365,9 @@ class _QuickCaptureSheetState extends ConsumerState<_QuickCaptureSheet> {
             database: db,
           );
 
-      // A doodle needs the full editor canvas — hand it over to the main app.
-      if (_type == 'doodle') {
+      // A doodle needs the full editor canvas and a voice memo deserves to be
+      // opened in the app — hand both over to the main app.
+      if (_type == 'doodle' || _type == 'voice') {
         await QuickCaptureLaunchArgs.launch('nook://note/${created.id}');
       }
     } finally {

@@ -111,12 +111,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Scrollable, read-only body of the widget -->
-        <service
-            android:name=".NookWidgetService"
-            android:exported="false"
-            android:permission="android.permission.BIND_REMOTEVIEWS" />
-
         <!-- Compact 4x1 Quick Capture Strip widget -->
         <receiver
             android:name=".NookQuickCaptureWidgetProvider"
@@ -142,11 +136,6 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/nook_reminders_widget_info" />
         </receiver>
-
-        <service
-            android:name=".NookRemindersWidgetService"
-            android:exported="false"
-            android:permission="android.permission.BIND_REMOTEVIEWS" />
 
         <!-- Quick-settings tile: capture a thought without opening the app -->
         <service

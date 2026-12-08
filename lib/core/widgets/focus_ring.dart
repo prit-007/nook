@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// An accessible, high-visibility Material 3 focus ring that decorates [child]
 /// when it gains keyboard focus.

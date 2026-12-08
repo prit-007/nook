@@ -2,7 +2,7 @@
 
 ## Project
 - Single-package Flutter app (not a monorepo).
-- SDK constraint: Dart `>=3.6.0 <4.0.0`, Flutter stable (CI pins 3.44.8).
+- SDK constraint: Dart `>=3.6.0 <4.0.0` (Dart 3.14.2), Flutter stable (CI pins 3.50.2).
 - Entry point: `lib/main.dart`.
 - Status: v1.1.0 (three home-screen widgets — pinned note, Quick Capture Strip, Upcoming Reminders — floating Quick Capture, voice memos, exact-alarm reminders, full-fidelity sync, 1,928 tests).
 - Docs: `docs/notes-app-masterplan.md` (product/roadmap), `docs/notes-app-detailed-plan.md` (schema/architecture/protocols), `docs/SYNC-LIBP2P-TRANSPORT.md` (current sync transport reference), `docs/adr/` (architecture decision records).
@@ -58,7 +58,7 @@ flutter test --coverage -x network
 - Release builds use `--obfuscate --split-debug-info=build/symbols` (smaller
   `libapp.so`; symbols archived by CI for `flutter symbolize`). The F-Droid
   metadata (`metadata/com.devparadise.nook.yml` in the fdroiddata repo) uses
-  `srclibs: flutter@3.44.8`, `ndk: r28c` (= 28.2.13676358), and three per-ABI
+  `srclibs: flutter@3.50.2`, `ndk: r28c` (= 28.2.13676358), and three per-ABI
   build blocks with `--split-per-abi --target-platform=android-arm|arm64|x64`.
 
 ## Lint / format

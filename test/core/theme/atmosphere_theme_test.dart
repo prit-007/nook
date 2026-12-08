@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nook/core/theme/atmosphere_theme.dart';
 import 'package:nook/core/theme/high_contrast_theme.dart';

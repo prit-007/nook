@@ -1,6 +1,6 @@
 import 'package:appflowy_editor/appflowy_editor.dart'
     hide TableBlockComponentBuilder, TableBlockComponentWidget, tableMenuItem;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:nook/core/theme/note_theme_scope.dart';

@@ -2,7 +2,7 @@
 
 > **How to use:** Check off tasks as you complete them. Each task lists the files to create/modify and the validation command to run. Move the `[ ]` → `[x]` when done. Update the status table at the top of each phase when a phase is fully complete.
 >
-> **Project state:** v0.9.7+19, single-package Flutter app (Dart >=3.6.0, Flutter 3.44.8).
+> **Project state:** v1.1.0+21, single-package Flutter app (Dart 3.14.2 / `>=3.6.0`, Flutter 3.50.2).
 > **CI gates:** `flutter pub get` → `dart run build_runner build --delete-conflicting-outputs` → `dart format --output=none --set-exit-if-changed .` → `flutter analyze` → `flutter test --coverage -x network`
 
 ---

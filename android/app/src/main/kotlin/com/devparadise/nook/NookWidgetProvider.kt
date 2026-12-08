@@ -5,8 +5,10 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import android.graphics.Paint
 import android.net.Uri
 import android.os.Build
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
@@ -15,12 +17,17 @@ import es.antonborri.home_widget.HomeWidgetLaunchIntent
  * Nook home-screen widget.
  *
  * Layout:
- *  - header with note-type badge, selected note title, "Switch" / "Open" pills,
- *  - a scrollable, read-only list of that note's blocks (headings, paragraphs,
- *    checklist items, images and doodles) rendered by [NookWidgetService]
- *    (hidden automatically when resized into a compact 1-row capture bar),
+ *  - header with note-type badge, selected note title and an "Open" pill,
+ *  - the pinned note itself as a read-only list of its blocks (headings,
+ *    paragraphs, checklist items, images and doodles) rendered straight into
+ *    the widget's [RemoteViews] — hidden automatically when resized into a
+ *    compact 1-row capture bar,
  *  - a row of five one-tap capture buttons (note / task / sketch / voice /
- *    reminder) that open the floating quick-write card.
+ *    reminder).
+ *
+ * The body is rendered statically instead of through a bound adapter service:
+ * a collection adapter needs a bound service, and a service that cannot be
+ * bound leaves the launcher showing "couldn't load" for the whole widget.
  */
 class NookWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(
@@ -69,7 +76,26 @@ class NookWidgetProvider : AppWidgetProvider() {
 
         private const val COMPACT_HEIGHT_THRESHOLD_DP = 130
 
+        /** How many blocks of the pinned note are rendered into the widget. */
+        private const val MAX_BLOCK_ROWS = 8
+
         fun render(context: Context, manager: AppWidgetManager, appWidgetId: Int) {
+            try {
+                renderBody(context, manager, appWidgetId)
+            } catch (e: Throwable) {
+                // A rendering failure must never leave the launcher with a broken
+                // widget — fall back to a minimal, always-valid card.
+                runCatching {
+                    manager.updateAppWidget(appWidgetId, fallbackViews(context))
+                }
+            }
+        }
+
+        private fun renderBody(
+            context: Context,
+            manager: AppWidgetManager,
+            appWidgetId: Int,
+        ) {
             val views = RemoteViews(context.packageName, R.layout.nook_widget)
 
             val selectedId = NookWidgetContract.selectedNoteId(context, appWidgetId)
@@ -109,20 +135,16 @@ class NookWidgetProvider : AppWidgetProvider() {
             bindCapture(context, views, R.id.nook_widget_btn_reminder, NookWidgetContract.CAPTURE_TYPE_REMINDER)
 
             // Open the selected note in the app, or open the note picker if none is pinned yet.
+            val openCode = REQUEST_OPEN_BASE + (appWidgetId and 0x0fff) * 4
             if (selectedId != null) {
-                val openCode = REQUEST_OPEN_BASE + (appWidgetId and 0x0fff) * 4
-                views.setOnClickPendingIntent(
-                    R.id.nook_widget_open_btn,
-                    launchIntent(context, NookWidgetContract.noteUri(selectedId), openCode),
+                val openIntent = launchIntent(
+                    context,
+                    NookWidgetContract.noteUri(selectedId),
+                    openCode,
                 )
-                views.setOnClickPendingIntent(
-                    R.id.nook_widget_note_title,
-                    launchIntent(context, NookWidgetContract.noteUri(selectedId), openCode + 1),
-                )
-                views.setPendingIntentTemplate(
-                    R.id.nook_widget_list,
-                    launchTemplateIntent(context, openCode + 2),
-                )
+                views.setOnClickPendingIntent(R.id.nook_widget_open_btn, openIntent)
+                views.setOnClickPendingIntent(R.id.nook_widget_note_title, openIntent)
+                views.setOnClickPendingIntent(R.id.nook_widget_body_container, openIntent)
             } else {
                 views.setOnClickPendingIntent(
                     R.id.nook_widget_note_title,
@@ -135,18 +157,236 @@ class NookWidgetProvider : AppWidgetProvider() {
                 reconfigureIntent(context, appWidgetId),
             )
 
-            // Scrollable read-only body.
-            views.setRemoteAdapter(
-                R.id.nook_widget_list,
-                Intent(context, NookWidgetService::class.java).apply {
-                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-                    data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
-                },
-            )
-            views.setEmptyView(R.id.nook_widget_list, R.id.nook_widget_empty)
+            // Read-only body: the selected note's blocks, rendered inline.
+            renderBlocks(context, views, selectedId, appWidgetId, openCode + 2)
 
             manager.updateAppWidget(appWidgetId, views)
-            manager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.nook_widget_list)
+        }
+
+        /**
+         * Renders the pinned note's blocks straight into the widget.
+         *
+         * Nested [RemoteViews] are only supported from Android 12 onwards; on
+         * older releases the note is shown as a plain-text excerpt instead.
+         */
+        private fun renderBlocks(
+            context: Context,
+            views: RemoteViews,
+            selectedId: String?,
+            appWidgetId: Int,
+            requestCode: Int,
+        ) {
+            val blocks = if (selectedId == null) {
+                emptyList()
+            } else {
+                val array = NookWidgetContract.blocks(context, appWidgetId)
+                (0 until array.length()).mapNotNull { index ->
+                    array.optJSONObject(index)?.let { WidgetBlock.fromJson(it) }
+                }
+            }
+
+            if (blocks.isEmpty()) {
+                views.setViewVisibility(R.id.nook_widget_excerpt, View.VISIBLE)
+                views.setTextViewText(
+                    R.id.nook_widget_excerpt,
+                    context.getString(
+                        if (selectedId == null) {
+                            R.string.nook_widget_empty
+                        } else {
+                            R.string.nook_widget_no_content
+                        },
+                    ),
+                )
+                return
+            }
+
+            views.setViewVisibility(R.id.nook_widget_excerpt, View.GONE)
+
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+                // No nested RemoteViews before Android 12 — show an excerpt.
+                views.setViewVisibility(R.id.nook_widget_excerpt, View.VISIBLE)
+                views.setTextViewText(
+                    R.id.nook_widget_excerpt,
+                    blocks.joinToString("\n") { it.text }.trim().take(600),
+                )
+                return
+            }
+
+            val openIntent = selectedId?.let {
+                launchIntent(context, NookWidgetContract.noteUri(it), requestCode)
+            }
+            for (block in blocks.take(MAX_BLOCK_ROWS)) {
+                val row = blockViews(context, block)
+                if (openIntent != null) {
+                    row.setOnClickPendingIntent(R.id.nook_row_root, openIntent)
+                }
+                views.addView(R.id.nook_widget_body_container, row)
+            }
+
+            val hidden = blocks.size - minOf(blocks.size, MAX_BLOCK_ROWS)
+            if (hidden > 0) {
+                val more = RemoteViews(context.packageName, R.layout.nook_widget_row)
+                more.setViewVisibility(R.id.nook_row_heading, View.GONE)
+                more.setViewVisibility(R.id.nook_row_check, View.GONE)
+                more.setViewVisibility(R.id.nook_row_image, View.GONE)
+                more.setViewVisibility(R.id.nook_row_text, View.VISIBLE)
+                more.setTextViewText(
+                    R.id.nook_row_text,
+                    context.getString(R.string.nook_widget_more_blocks, hidden),
+                )
+                if (openIntent != null) {
+                    more.setOnClickPendingIntent(R.id.nook_row_root, openIntent)
+                }
+                views.addView(R.id.nook_widget_body_container, more)
+            }
+        }
+
+        /** Builds one styled row for a single block of the pinned note. */
+        private fun blockViews(context: Context, block: WidgetBlock): RemoteViews {
+            val views = RemoteViews(context.packageName, R.layout.nook_widget_row)
+
+            when (block.kind) {
+                WidgetBlock.KIND_HEADING -> {
+                    views.setViewVisibility(R.id.nook_row_heading, View.VISIBLE)
+                    views.setViewVisibility(R.id.nook_row_text, View.GONE)
+                    views.setViewVisibility(R.id.nook_row_check, View.GONE)
+                    views.setViewVisibility(R.id.nook_row_image, View.GONE)
+                    views.setTextViewText(R.id.nook_row_heading, block.text)
+                    val sizeSp = when (block.level) {
+                        1 -> 16f
+                        2 -> 15f
+                        else -> 14f
+                    }
+                    views.setTextViewTextSize(
+                        R.id.nook_row_heading,
+                        TypedValue.COMPLEX_UNIT_SP,
+                        sizeSp,
+                    )
+                }
+
+                WidgetBlock.KIND_CHECKLIST -> {
+                    views.setViewVisibility(R.id.nook_row_heading, View.GONE)
+                    views.setViewVisibility(R.id.nook_row_text, View.GONE)
+                    views.setViewVisibility(R.id.nook_row_check, View.VISIBLE)
+                    views.setViewVisibility(R.id.nook_row_image, View.GONE)
+                    views.setImageViewResource(
+                        R.id.nook_row_check_icon,
+                        if (block.checked) R.drawable.ic_widget_check else R.drawable.ic_widget_empty_check,
+                    )
+                    views.setTextViewText(R.id.nook_row_check_text, block.text)
+                    val flags = if (block.checked) {
+                        Paint.ANTI_ALIAS_FLAG or Paint.STRIKE_THRU_TEXT_FLAG
+                    } else {
+                        Paint.ANTI_ALIAS_FLAG
+                    }
+                    views.setInt(R.id.nook_row_check_text, "setPaintFlags", flags)
+                    views.setTextColor(
+                        R.id.nook_row_check_text,
+                        context.getColor(
+                            if (block.checked) {
+                                R.color.nook_widget_on_surface_muted
+                            } else {
+                                R.color.nook_widget_on_surface
+                            },
+                        ),
+                    )
+                }
+
+                WidgetBlock.KIND_IMAGE, WidgetBlock.KIND_DOODLE -> {
+                    views.setViewVisibility(R.id.nook_row_heading, View.GONE)
+                    views.setViewVisibility(R.id.nook_row_text, View.GONE)
+                    views.setViewVisibility(R.id.nook_row_check, View.GONE)
+                    views.setViewVisibility(R.id.nook_row_image, View.VISIBLE)
+                    val bitmap = block.path?.let { loadBitmap(context, it) }
+                    if (bitmap != null) {
+                        views.setImageViewBitmap(R.id.nook_row_image, bitmap)
+                    } else {
+                        views.setViewVisibility(R.id.nook_row_image, View.GONE)
+                        views.setViewVisibility(R.id.nook_row_text, View.VISIBLE)
+                        views.setTextViewText(
+                            R.id.nook_row_text,
+                            if (block.kind == WidgetBlock.KIND_DOODLE) "Sketch" else "Image",
+                        )
+                    }
+                }
+
+                WidgetBlock.KIND_PARAGRAPH,
+                else -> {
+                    views.setViewVisibility(R.id.nook_row_heading, View.GONE)
+                    views.setViewVisibility(R.id.nook_row_check, View.GONE)
+                    views.setViewVisibility(R.id.nook_row_image, View.GONE)
+                    views.setViewVisibility(R.id.nook_row_text, View.VISIBLE)
+                    views.setTextViewText(R.id.nook_row_text, block.text)
+                }
+            }
+
+            return views
+        }
+
+        /** Decodes (and downsamples) an on-disk image for the widget row. */
+        private fun loadBitmap(context: Context, path: String): android.graphics.Bitmap? {
+            return try {
+                val file = java.io.File(path)
+                if (!file.exists()) return null
+                val bounds = android.graphics.BitmapFactory.Options().apply {
+                    inJustDecodeBounds = true
+                }
+                android.graphics.BitmapFactory.decodeFile(path, bounds)
+                var sample = 1
+                val maxDimension = maxOf(bounds.outWidth, bounds.outHeight)
+                while (maxDimension / sample > 640) sample *= 2
+                val options = android.graphics.BitmapFactory.Options().apply {
+                    inSampleSize = sample
+                }
+                val decoded = android.graphics.BitmapFactory.decodeFile(path, options)
+                    ?: return null
+                roundCorners(context, decoded)
+            } catch (e: Throwable) {
+                null
+            }
+        }
+
+        /** Rounds the corners of a bitmap so thumbnails feel native in the card. */
+        private fun roundCorners(
+            context: Context,
+            source: android.graphics.Bitmap,
+        ): android.graphics.Bitmap {
+            val radius = 14 * context.resources.displayMetrics.density
+            val output = android.graphics.Bitmap.createBitmap(
+                source.width,
+                source.height,
+                android.graphics.Bitmap.Config.ARGB_8888,
+            )
+            val canvas = android.graphics.Canvas(output)
+            val path = android.graphics.Path().apply {
+                addRoundRect(
+                    android.graphics.RectF(0f, 0f, source.width.toFloat(), source.height.toFloat()),
+                    radius,
+                    radius,
+                    android.graphics.Path.Direction.CW,
+                )
+            }
+            canvas.clipPath(path)
+            canvas.drawBitmap(source, 0f, 0f, null)
+            if (source != output) source.recycle()
+            return output
+        }
+
+        /** Minimal card used when the regular render fails. */
+        private fun fallbackViews(context: Context): RemoteViews {
+            val views = RemoteViews(context.packageName, R.layout.nook_widget)
+            views.setTextViewText(
+                R.id.nook_widget_note_title,
+                context.getString(R.string.nook_widget_no_note),
+            )
+            views.setViewVisibility(R.id.nook_widget_open_btn, View.GONE)
+            views.setViewVisibility(R.id.nook_widget_body_container, View.VISIBLE)
+            views.setViewVisibility(R.id.nook_widget_excerpt, View.VISIBLE)
+            views.setTextViewText(
+                R.id.nook_widget_excerpt,
+                context.getString(R.string.nook_widget_empty),
+            )
+            return views
         }
 
         private const val REQUEST_OPEN_BASE = 9100
@@ -171,19 +411,53 @@ class NookWidgetProvider : AppWidgetProvider() {
             else -> R.color.nook_widget_accent
         }
 
+        /**
+         * Binds a capture button.
+         *
+         * Sketch and Voice need the full editor (the doodle canvas and the
+         * voice-memo sheet live there), so they open the app directly. The
+         * remaining modes use the floating quick-write card, which creates the
+         * note without pulling the whole editor into view.
+         */
         private fun bindCapture(
             context: Context,
             views: RemoteViews,
             viewId: Int,
             type: String,
         ) {
-            val intent = HomeWidgetLaunchIntent.getActivity(
+            val intent = if (type == NookWidgetContract.CAPTURE_TYPE_DOODLE ||
+                type == NookWidgetContract.CAPTURE_TYPE_VOICE
+            ) {
+                Intent(context, MainActivity::class.java).apply {
+                    data = Uri.parse(NookWidgetContract.captureUri(type))
+                    action = "es.antonborri.home_widget.action.LAUNCH"
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                }
+            } else {
+                null
+            }
+
+            if (intent != null) {
+                var flags = PendingIntent.FLAG_UPDATE_CURRENT
+                if (Build.VERSION.SDK_INT >= 23) {
+                    flags = flags or PendingIntent.FLAG_IMMUTABLE
+                }
+                views.setOnClickPendingIntent(
+                    viewId,
+                    PendingIntent.getActivity(context, REQUEST_CAPTURE_BASE + viewId, intent, flags),
+                )
+                return
+            }
+
+            val overlay = HomeWidgetLaunchIntent.getActivity(
                 context,
                 QuickCaptureActivity::class.java,
                 Uri.parse(NookWidgetContract.captureUri(type)),
             )
-            views.setOnClickPendingIntent(viewId, intent)
+            views.setOnClickPendingIntent(viewId, overlay)
         }
+
+        private const val REQUEST_CAPTURE_BASE = 16000
 
         private fun reconfigureIntent(context: Context, appWidgetId: Int): PendingIntent {
             val intent = Intent(context, NookWidgetConfigActivity::class.java).apply {
@@ -200,18 +474,6 @@ class NookWidgetProvider : AppWidgetProvider() {
                 intent,
                 flags,
             )
-        }
-
-        private fun launchTemplateIntent(context: Context, requestCode: Int): PendingIntent {
-            val intent = Intent(context, MainActivity::class.java).apply {
-                action = "es.antonborri.home_widget.action.LAUNCH"
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            }
-            var flags = PendingIntent.FLAG_UPDATE_CURRENT
-            if (Build.VERSION.SDK_INT >= 31) {
-                flags = flags or PendingIntent.FLAG_MUTABLE
-            }
-            return PendingIntent.getActivity(context, requestCode, intent, flags)
         }
 
         private fun launchIntent(context: Context, uri: String, requestCode: Int): PendingIntent {

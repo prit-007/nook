@@ -18,7 +18,7 @@ server, never through us.
 
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg)
 ![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20macOS%20%7C%20Linux%20%7C%20Windows%20%7C%20Web-lightgrey.svg)
-![Flutter](https://img.shields.io/badge/Flutter-3.44%20stable-02569B.svg)
+![Flutter](https://img.shields.io/badge/Flutter-3.50%20stable-02569B.svg)
 ![Status](https://img.shields.io/badge/status-alpha-important.svg)
 
 </div>
@@ -156,7 +156,7 @@ which uploads all of these to the GitHub release when their builds succeed:
 
 ### System requirements
 
-- Flutter **3.44.x** (stable channel) and Dart `>=3.6.0 <4.0.0`
+- Flutter **3.50.2** (stable channel) and Dart `3.14.2` (`>=3.6.0 <4.0.0`)
 - A device or emulator (Android, iOS, macOS, Linux, Windows, or Web)
 - Linux desktop builds need the system package `libsecret-1-dev`
   (`sudo apt-get install -y libsecret-1-dev`); the Windows installer build

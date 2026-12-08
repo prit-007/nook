@@ -1,4 +1,8 @@
-import 'package:flutter/material.dart';
+// talker_flutter still reads legacy MaterialLocalizations.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy_material
+    show DefaultMaterialLocalizations;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nook/features/settings/settings_logs_screen.dart';
@@ -12,6 +16,9 @@ void main() {
   Widget buildScreen() {
     return const ProviderScope(
       child: MaterialApp(
+        localizationsDelegates: [
+          legacy_material.DefaultMaterialLocalizations.delegate,
+        ],
         home: SettingsLogsScreen(),
       ),
     );

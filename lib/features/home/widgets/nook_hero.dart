@@ -10,7 +10,7 @@
 //
 // Uses only Flutter + hugeicons (no new dependencies).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
 

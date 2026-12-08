@@ -1,11 +1,19 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+// Needed by third-party packages (talker_flutter, pin_code_fields) that still
+// reference Flutter's legacy MaterialLocalizations.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy_material
+    show DefaultMaterialLocalizations;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:appflowy_editor/appflowy_editor.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:go_router/go_router.dart';
 
 import 'l10n/generated/app_localizations.dart';
@@ -247,6 +255,7 @@ class _NookAppState extends ConsumerState<NookApp> with WidgetsBindingObserver {
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
+        legacy_material.DefaultMaterialLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         AppFlowyEditorLocalizations.delegate,

@@ -137,6 +137,6 @@ String? _resolveMdnsDartRoot() {
 
   final pubCache = Platform.environment['PUB_CACHE'] ??
       '${Platform.environment['HOME']}/.pub-cache';
-  final fallback = '$pubCache/hosted/pub.dev/mdns_dart-2.2.1';
+  final fallback = '$pubCache/hosted/pub.dev/mdns_dart-2.2.2';
   return Directory(fallback).existsSync() ? fallback : null;
 }

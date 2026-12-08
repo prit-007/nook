@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nook/features/settings/privacy_explainer_copy.dart';
 import 'package:nook/features/settings/privacy_explainer_screen.dart';

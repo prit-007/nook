@@ -5,7 +5,7 @@ import 'dart:math';
 
 import 'package:appflowy_editor/appflowy_editor.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -271,9 +271,18 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
       return;
     }
     setState(() => _loading = false);
-    if (widget.noteId == null && _note?.type == NoteType.doodle) {
+    if (_note?.type == NoteType.doodle && !_hasDoodleNode()) {
+      // A doodle note without a canvas yet (new note, or one handed over by
+      // the quick-capture card) opens the drawing surface straight away.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) unawaited(_insertDoodle());
+      });
+    }
+    if (widget.noteId == null && widget.type == 'voice') {
+      // Voice capture from the home-screen widget: open the recorder sheet so
+      // the memo lands in this freshly created note.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_dictateVoice());
       });
     }
     if (_corruptedDelta) {
@@ -311,6 +320,16 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   void _cleanupInit() {
     _editorState?.dispose();
     _editorState = null;
+  }
+
+  /// Whether the document already contains a doodle (drawing) block.
+  bool _hasDoodleNode() {
+    final state = _editorState;
+    if (state == null) return false;
+    for (final node in state.document.root.children) {
+      if (node.type == DoodleBlockKeys.type) return true;
+    }
+    return false;
   }
 
   bool _isEffectivelyEmpty() {

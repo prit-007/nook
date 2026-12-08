@@ -2,7 +2,11 @@ import 'dart:async';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
+// pin_code_fields still reads legacy MaterialLocalizations.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy_material
+    show DefaultMaterialLocalizations;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -32,6 +36,9 @@ Widget wrapInApp(Widget child, {AppDatabase? db}) {
       syncOrchestratorProvider.overrideWith(() => _StubSyncOrchestrator()),
     ],
     child: MaterialApp(
+      localizationsDelegates: const [
+        legacy_material.DefaultMaterialLocalizations.delegate,
+      ],
       home: child is Scaffold ? child : SizedBox.expand(child: child),
     ),
   );
