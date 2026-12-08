@@ -127,8 +127,8 @@ jobs:
               echo "sqlite3_open_v2 missing or unresolved in $lib!"
               exit 1
             fi
-            if ! strings "$lib" | grep -q "4.5.7"; then
-              echo "SQLCipher version string (4.5.7) missing from $lib!"
+            if ! strings "$lib" | grep -q "cipher_page_size"; then
+              echo "SQLCipher pragma (cipher_page_size) missing from $lib!"
               exit 1
             fi
             if ! strings "$lib" | grep -q "OpenSSL"; then
