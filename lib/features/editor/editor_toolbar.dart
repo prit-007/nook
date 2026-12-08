@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:appflowy_editor/appflowy_editor.dart'
     hide tableMenuItem, dividerMenuItem;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../../data/repositories/note_link_repository.dart';

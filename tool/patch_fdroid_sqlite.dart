@@ -180,8 +180,12 @@ void _patchSqlite3Hook(String opensslDir) {
 
   const marker = '        final library = CBuilder.library(\n'
       '          name: \'sqlite3\',';
-  const includesMarker =
-      '          includes: [p.dirname(sourceFile), ...additionalIncludes],';
+  const includesMarker = '          includes: {\n'
+      '            for (final source in sourceFiles) p.dirname(source),\n'
+      '            ...additionalIncludes,\n'
+      '          }.toList(),';
+  const definesMarker = '          defines: defines,';
+  const flagsMarker = '            ...additionalFlags,';
   const libDirsMarker =
       '          libraryDirectories: [...additionalLibraryDirectories],';
   const librariesMarker = '            ...additionalLibraries,';
@@ -189,6 +193,8 @@ void _patchSqlite3Hook(String opensslDir) {
   for (final needle in [
     marker,
     includesMarker,
+    definesMarker,
+    flagsMarker,
     libDirsMarker,
     librariesMarker
   ]) {
@@ -203,7 +209,9 @@ void _patchSqlite3Hook(String opensslDir) {
   final opensslBlock = '''
         // BEGIN NOOK OPENSSL PATCH: compile against real OpenSSL headers and
         // statically link libcrypto.a for the F-Droid compile-from-source
-        // path (PRAGMA key needs real crypto).
+        // path (PRAGMA key needs real crypto). On non-Android host builds
+        // (e.g. Linux host hook run during flutter build apk), strip
+        // SQLITE_HAS_CODEC so the host build does not fail linking OpenSSL.
         final nookOpensslDir = '$opensslDir';
         final nookOpensslAbi = switch (input.config.code.targetArchitecture) {
           Architecture.arm => 'android-arm',
@@ -211,15 +219,11 @@ void _patchSqlite3Hook(String opensslDir) {
           Architecture.x64 => 'android-x86_64',
           _ => null,
         };
-        // Headers are arch-independent, so non-Android configs (e.g. the Linux
-        // host build flutter runs first) compile against any ABI's header tree;
-        // only Android actually links the static crypto library.
-        final nookOpensslHeaderAbi = nookOpensslAbi ?? 'android-arm64';
         final nookOpensslLink = nookOpensslAbi != null &&
             input.config.code.targetOS == OS.android;
         final nookOpensslIncludes = <String>[
-          if (nookOpensslDir.isNotEmpty)
-            '\$nookOpensslDir/\$nookOpensslHeaderAbi/include',
+          if (nookOpensslLink && nookOpensslDir.isNotEmpty)
+            '\$nookOpensslDir/\$nookOpensslAbi/include',
         ];
         final nookOpensslLibDirs = <String>[
           if (nookOpensslLink) '\$nookOpensslDir/\$nookOpensslAbi/lib',
@@ -233,8 +237,23 @@ void _patchSqlite3Hook(String opensslDir) {
   content = content.replaceFirst(marker, '$opensslBlock$marker');
   content = content.replaceFirst(
     includesMarker,
-    '          includes: [p.dirname(sourceFile), '
-    '...additionalIncludes, ...nookOpensslIncludes],',
+    '          includes: {\n'
+    '            for (final source in sourceFiles) p.dirname(source),\n'
+    '            ...additionalIncludes,\n'
+    '            ...nookOpensslIncludes,\n'
+    '          }.toList(),',
+  );
+  content = content.replaceFirst(
+    definesMarker,
+    '          defines: nookOpensslLink\n'
+    '              ? defines\n'
+    '              : (Map<String, String?>.of(defines)\n'
+    '                ..remove(\'SQLITE_HAS_CODEC\')),',
+  );
+  content = content.replaceFirst(
+    flagsMarker,
+    '            if (nookOpensslLink) \'-Wl,--undefined-version\',\n'
+    '            ...additionalFlags,',
   );
   content = content.replaceFirst(
     libDirsMarker,

@@ -49,11 +49,11 @@ Future<void> main() async {
 
   // The patch: add 'log' after 'm' in the Android libraries list.
   const marker =
-      "// We need to link the math library on Android.\n              'm',";
+      "            if (targetOS case OS.android || OS.linux) ...['m'],";
   const replacement =
-      '// We need to link the math library on Android.\n              \'m\',\n'
-      '// SQLCipher uses __android_log_vprint — link liblog.\n'
-      '              \'log\',';
+      "            if (targetOS case OS.android || OS.linux) ...['m'],\n"
+      '            // SQLCipher uses __android_log_vprint — link liblog.\n'
+      "            if (targetOS == OS.android) 'log',";
 
   if (content.contains("'log',")) {
     stdout.writeln('sqlite3 build hook already patched — skipping.');

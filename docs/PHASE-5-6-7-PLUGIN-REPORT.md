@@ -1,6 +1,6 @@
 # Plugin Research Report — Phases 5, 6, 7
 
-Generated: August 2026 | Flutter 3.44.8 | Dart >=3.6.0
+Generated: August 2026 | Flutter 3.50.2 | Dart >=3.6.0
 
 ---
 

@@ -291,7 +291,7 @@ Future<bool> _defaultAuthenticator() {
       if (!isWindows && (await auth.getAvailableBiometrics()).isEmpty) {
         return false;
       }
-      return auth.authenticate(
+      return await auth.authenticate(
         localizedReason: isWindows
             ? 'Use Windows Hello to unlock your vault'
             : 'Unlock your vault',

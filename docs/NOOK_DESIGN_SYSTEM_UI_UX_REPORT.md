@@ -2,17 +2,17 @@
 
 ## 1. Executive Summary
 
-Nook is an alpha-stage (v0.9.6 → v0.9.7), offline-first, encrypted personal notes application built as a single-package Flutter app (Dart ≥3.6.0, Flutter 3.44.8). It supports Android, iOS, macOS, Linux, Windows, and Web. The product positions itself as a "private, local-first note-taking app" where "your notes, your device, yours."
+Nook is an alpha-stage (v0.9.6 → v0.9.7), offline-first, encrypted personal notes application built as a single-package Flutter app (Dart ≥3.6.0, Flutter 3.50.2). It supports Android, iOS, macOS, Linux, Windows, and Web. The product positions itself as a "private, local-first note-taking app" where "your notes, your device, yours."
 
 Core value proposition: A serverless, pair-to-pair syncing notes app with libp2p transport, SQLCipher encryption, biometric gating, per-note color theming (Mihon-inspired), AppFlowy-based rich-text editor, freehand doodles with shape recognition, and a seed-based Material 3 theming system.
 
 Design identity: Editorial-notebook aesthetic — macro typography (Playfair Display headlines over Inter body), seed-derived per-note color personas, glassmorphism surfaces, minimal chrome, and haptic-forward tactile feedback. It deliberately avoids the "SaaS card kit" default: zero rounded soft boxes, zero gradient washes, zero ALL-CAPS eyebrows, no monospace-for-decoration.
 
 ### Build & Distribution
-- SDK constraint: Dart `>=3.6.0 <4.0.0`, Flutter stable (CI pins 3.44.8).
+- SDK constraint: Dart `>=3.6.0 <4.0.0`, Flutter stable (CI pins 3.50.2).
 - Entry point: `lib/main.dart`.
 - Version: `0.9.7+19`.
-- CI runs: `flutter pub get` → `dart run build_runner build --delete-conflicting-outputs` → `dart format --output=none --set-exit-if-changed .` → `flutter analyze` → `flutter test --coverage -x network`.
+- CI runs: `flutter pub get` → `dart run build_runner build` → `dart format --output=none --set-exit-if-changed .` → `flutter analyze` → `flutter test --coverage -x network`.
 - Status: Alpha — v0.9.7 (full-fidelity sync, pairing code on both devices, 1,186+ tests).
 - CHANGELOG: `## [0.9.7] - 2026-11-26` entry exists.
 - ROADMAP: `## Shipped (v0.9.7 — Epics #46, #57, #62 Closed)`.
@@ -1157,7 +1157,7 @@ test/
 
 **Sequence:**
 1. `flutter pub get`
-2. `dart run build_runner build --delete-conflicting-outputs`
+2. `dart run build_runner build`
 3. `dart format --output=none --set-exit-if-changed .`
 4. `flutter analyze`
 5. `flutter test --coverage -x network`
@@ -1175,7 +1175,7 @@ test/
 
 ```bash
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 ```
 
 Generates: `*.g.dart` (Drift), `*.freezed.dart` (Freezed), `*.drift.dart` (Drift). Excluded from analysis.
@@ -1227,7 +1227,7 @@ Generates: `*.g.dart` (Drift), `*.freezed.dart` (Freezed), `*.drift.dart` (Drift
 - **Version codes:** Gradle block re-encodes as `base × 10 + offset` (v7a=1, arm64=2, x86_64=3) for F-Droid `VercodeOperation`.
 - **Override:** `android.applicationVariants.configureEach` (registered after Flutter Gradle plugin's own override).
 - **Obfuscation:** `--obfuscate --split-debug-info=build/symbols`.
-- **F-Droid metadata:** `metadata/com.devparadise.nook.yml` with `srclibs: flutter@3.44.8`, `ndk: r28c`.
+- **F-Droid metadata:** `metadata/com.devparadise.nook.yml` with `srclibs: flutter@3.50.2`, `ndk: r28c`.
 - **FDroid:** `--dart-define=NOOK_FDROID=true` compile-time flag; `kIsFdroidFlavor` in `voice_preference_provider.dart` disables voice capture; `RECORD_AUDIO` removed from main manifest during build.
 - **Desugaring:** `isCoreLibraryDesugaringEnabled` + `desugar_jdk_libs:2.1.4` for flutter_local_notifications.
 - **SQLCipher:** `dependency_overrides` forces `sqlite3 >= 3.5.2` (SQLCipher 4.18.0).

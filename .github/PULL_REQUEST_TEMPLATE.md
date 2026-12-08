@@ -7,7 +7,7 @@
 <!-- Commands run and what they proved -->
 
 - [ ] `flutter pub get`
-- [ ] `dart run build_runner build --delete-conflicting-outputs` (if codegen)
+- [ ] `dart run build_runner build` (if codegen)
 - [ ] `dart format --output=none --set-exit-if-changed .`
 - [ ] `flutter analyze`
 - [ ] `flutter test -x network`

@@ -67,30 +67,22 @@
         android:layout_marginTop="10dp"
         android:background="@color/nook_widget_divider" />
 
-    <FrameLayout
+    <LinearLayout
+        android:id="@+id/nook_rem_list_container"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <ListView
-            android:id="@+id/nook_rem_list"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:divider="@color/nook_widget_divider"
-            android:dividerHeight="1dp"
-            android:scrollbars="none" />
+        android:layout_weight="1"
+        android:orientation="vertical">
 
         <TextView
-            android:id="@+id/nook_rem_empty"
+            android:id="@+id/nook_rem_excerpt"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
             android:gravity="center"
             android:lineSpacingExtra="3dp"
             android:padding="16dp"
             android:text="@string/nook_reminders_widget_empty"
             android:textColor="@color/nook_widget_on_surface_variant"
             android:textSize="13sp" />
-    </FrameLayout>
+    </LinearLayout>
 </LinearLayout>

@@ -3,6 +3,8 @@
     <string name="nook_widget_description">Pin a note to your home screen — read-only and scrollable — and capture new thoughts with one tap.</string>
     <string name="nook_widget_recent">Recent</string>
     <string name="nook_widget_empty">Pin a note to see it here.\nTap a button below to capture a thought.</string>
+    <string name="nook_widget_no_content">This note has no content yet.\nTap to open it in Nook.</string>
+    <string name="nook_widget_more_blocks">+%1$d more lines</string>
     <string name="nook_widget_capture_note">New note</string>
     <string name="nook_widget_capture_task">New task list</string>
     <string name="nook_widget_capture_doodle">New sketch</string>

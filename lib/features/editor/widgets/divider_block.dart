@@ -3,7 +3,7 @@ import 'package:appflowy_editor/appflowy_editor.dart'
         DividerBlockComponentBuilder,
         DividerBlockComponentWidget,
         dividerMenuItem;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/note_theme_scope.dart';

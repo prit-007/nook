@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Curated M3-friendly seed palette for per-note theming.
 /// Each color is chosen to produce pleasant tonal palettes via ColorScheme.fromSeed.

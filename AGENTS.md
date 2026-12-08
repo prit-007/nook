@@ -2,7 +2,7 @@
 
 ## Project
 - Single-package Flutter app (not a monorepo).
-- SDK constraint: Dart `>=3.6.0 <4.0.0`, Flutter stable (CI pins 3.44.8).
+- SDK constraint: Dart `>=3.6.0 <4.0.0` (Dart 3.14.2), Flutter stable (CI pins 3.50.2).
 - Entry point: `lib/main.dart`.
 - Status: v1.1.0 (three home-screen widgets — pinned note, Quick Capture Strip, Upcoming Reminders — floating Quick Capture, voice memos, exact-alarm reminders, full-fidelity sync, 1,928 tests).
 - Docs: `docs/notes-app-masterplan.md` (product/roadmap), `docs/notes-app-detailed-plan.md` (schema/architecture/protocols), `docs/SYNC-LIBP2P-TRANSPORT.md` (current sync transport reference), `docs/adr/` (architecture decision records).
@@ -11,7 +11,7 @@
 Run before tests, analysis, or any build:
 ```bash
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 ```
 Generates: `*.g.dart` (Drift), `*.freezed.dart` (Freezed), `*.drift.dart` (Drift). These are excluded from analysis.
 
@@ -19,7 +19,7 @@ Generates: `*.g.dart` (Drift), `*.freezed.dart` (Freezed), `*.drift.dart` (Drift
 CI runs these in sequence; mirror locally:
 ```bash
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 dart format --output=none --set-exit-if-changed .
 flutter analyze
 flutter test --coverage -x network
@@ -58,7 +58,7 @@ flutter test --coverage -x network
 - Release builds use `--obfuscate --split-debug-info=build/symbols` (smaller
   `libapp.so`; symbols archived by CI for `flutter symbolize`). The F-Droid
   metadata (`metadata/com.devparadise.nook.yml` in the fdroiddata repo) uses
-  `srclibs: flutter@3.44.8`, `ndk: r28c` (= 28.2.13676358), and three per-ABI
+  `srclibs: flutter@3.50.2`, `ndk: r28c` (= 28.2.13676358), and three per-ABI
   build blocks with `--split-per-abi --target-platform=android-arm|arm64|x64`.
 
 ## Lint / format
@@ -120,10 +120,10 @@ Android, iOS, macOS, Linux, Windows, and Web targets are present. `flutter run` 
   - `delta_input_service.dart` — adds the `TextInputClient.onFocusReceived` override Flutter 3.44+ requires; `appflowy_editor 6.2.0` does not implement it, so ANY test/app importing the editor fails to compile (`delta_input_service.dart:7:7 missing implementations`). Same override `NonDeltaTextInputService` ships.
   - `slash_command.dart` — makes the `/` slash command work on mobile. The stock `_showSlashMenu` returns false on mobile, so typing `/` silently does nothing; simply removing the guard breaks touch devices because the SelectionMenu overlay closes the soft keyboard and relies on hardware-keyboard navigation. The patch inserts the `/` character (visual breadcrumb) and consumes the event without showing the overlay; block insertion on mobile comes from `MobileToolbarV2` instead.
   - **Remove the script + CI step once `appflowy_editor` publishes both fixes (`>= 6.2.1`).** Note: `flutter test` caches compiled test kernels under `build/test_cache/`, so local edits to pub-cache package files may not be picked up — delete `build/` to force a fresh compile when validating.
-- **local_auth_windows MSVC coroutine patch**: `local_auth_windows 2.0.1` passes `/await` and pulls in `<experimental/coroutine>`, which newer MSVC toolchains reject with `error C2338` unless `_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS` is defined. CI and local Windows builds must run `dart run tool/patch_local_auth_windows.dart` after `flutter pub get` to add the define to the plugin’s CMake target. **Remove once `local_auth_windows` stops using deprecated coroutine headers.**
+- **local_auth_windows MSVC coroutine patch**: `local_auth_windows 2.0.x` passes `/await` and pulls in `<experimental/coroutine>`, which newer MSVC toolchains reject with `error C2338` unless `_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS` is defined. CI and local Windows builds must run `dart run tool/patch_local_auth_windows.dart` after `flutter pub get` to add the define to the plugin’s CMake target. **Remove once `local_auth_windows` stops using deprecated coroutine headers.**
 - **flutter_local_notifications_windows MSVC coroutine patch**: same C2338 class of failure on the notifications plugin shared CMake target. `tool/patch_flutter_local_notifications_windows.dart` adds `_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS`. CI Windows job runs it via flutter-prep when `patch-local-auth: true`. Android notifications also require **core library desugaring** — enabled in `android/app/build.gradle.kts` (`isCoreLibraryDesugaringEnabled` + `desugar_jdk_libs:2.1.4`).
 
-- **sqlite3 Android liblog patch**: The pre-built SQLCipher binaries shipped by `sqlite3` reference `__android_log_vprint` from Android’s `liblog.so`, but the dynamic linker can’t resolve it when loading the bundled `.so`. Two-pronged fix: (1) `dependency_overrides` in `pubspec.yaml` forces `sqlite3 >= 3.5.2` (SQLCipher 4.18.0, which builds the binary with proper `liblog` linkage). (2) `tool/patch_sqlite3_android_log.dart` adds `'log'` to the Android libraries list in the sqlite3 build hook for the compile-from-source path (F-Droid builds). CI runs it after `flutter pub get`. **Remove once upstream `sqlite3` links `liblog` on Android by default.**
+- **sqlite3 Android liblog patch**: The pre-built SQLCipher binaries shipped by `sqlite3` reference `__android_log_vprint` from Android’s `liblog.so`, but the dynamic linker can’t resolve it when loading the bundled `.so`. Two-pronged fix: (1) `dependency_overrides` in `pubspec.yaml` forces `sqlite3 >= 3.5.2` (SQLCipher 4.18.0, which builds the binary with proper `liblog` linkage). (2) `tool/patch_sqlite3_android_log.dart` adds `'log'` to the Android libraries list in the sqlite3 build hook for the compile-from-source path (F-Droid builds). CI runs it after `flutter pub get`. The hook layout changed in `sqlite3 3.9.x` (`libraries:` now lives in a `CBuilder.library(...)` call with `includes:` as a set literal) — the script’s marker must track that layout, and it exits non-zero when the marker is missing so a hook refactor fails loudly instead of silently shipping an unlinked `.so`. **Remove once upstream `sqlite3` links `liblog` on Android by default.**
 - **F-Droid compile-from-source OpenSSL**: The `sqlite3` hook's `source: source` path compiles the SQLCipher amalgamation but links **no crypto library**, so the F-Droid/CI APKs crashed at `PRAGMA key` with an unresolved `RAND_bytes`. The fix, in the CI `build-android` job only: (1) a `Build OpenSSL` step cross-compiles OpenSSL 3.4.1 (`no-shared`) per ABI into `/opt/openssl-android/{android-arm64,android-arm,android-x86_64}` (static `libcrypto.a` + headers); (2) `tool/patch_fdroid_sqlite.dart <sqlcipher> <openssl-dir>` rewrites pubspec to `source: source`, deletes the old stub OpenSSL headers, and idempotently patches the sqlite3 build hook so the amalgamation **compiles against the real OpenSSL headers for every target config** (Android and the Linux host build alike — headers are arch-independent) and **statically links the per-ABI `crypto` lib on Android only**, selected from `input.config.code.targetArchitecture`. The OpenSSL path is baked into the hook, so hooks don't need the `NOOK_OPENSSL_DIR` env at build time. The script also **purges `.dart_tool/hooks_runner`/`.dart_tool/native_assets`** afterwards: `flutter pub get` compiles each hook to a cached `hook.dill` that editing `build.dart` does *not* invalidate, so a stale (unpatched) hook would otherwise keep running. A post-build CI step unzips each APK's `libsqlite3.so` and asserts `RAND_bytes` is a **defined** symbol, so a silent regression fails CI. Local developers never hit this (default `source: sqlcipher` uses prebuilt binaries with OpenSSL statically linked); the hook patch lives only in the ephemeral CI pub cache.
 
 ## Mobile toolbar & global shortcuts

@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nook/core/platform/home_widget_service.dart';
 import 'package:nook/core/platform/widget_note_preview.dart';

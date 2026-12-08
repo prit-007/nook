@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Centralized design tokens for Nook adhering to Material 3 principles and
 /// Nook's editorial identity.

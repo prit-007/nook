@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Small accessibility helpers used across the app so every interactive
 /// element exposes a meaningful label to TalkBack / VoiceOver consistently.

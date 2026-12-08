@@ -2,7 +2,7 @@
 
 1. **Code Generation & Patches**
    - `flutter pub get`
-   - `dart run build_runner build --delete-conflicting-outputs`
+   - `dart run build_runner build`
    - `dart run tool/patch_appflowy_editor.dart`
    - `dart run tool/patch_talker_flutter.dart`
    - `dart run tool/patch_sqlite3_android_log.dart`

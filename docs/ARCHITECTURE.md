@@ -62,7 +62,7 @@ Key note fields (see `docs/notes-app-detailed-plan.md`): `deviceOriginId`,
 `title`, `type`.
 
 Generated code lives alongside tables (`database.g.dart`, `*.drift.dart`);
-regenerate with `dart run build_runner build --delete-conflicting-outputs`.
+regenerate with `dart run build_runner build`.
 
 ---
 

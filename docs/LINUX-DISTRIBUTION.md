@@ -10,7 +10,7 @@ Nook supports Linux desktop (`build-linux` CI job produces `nook-linux-x64.tar.g
 ## Building the Release Bundle
 ```bash
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 flutter build linux --release
 ```
 Output: `build/linux/x64/release/bundle/`.

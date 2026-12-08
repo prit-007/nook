@@ -24,8 +24,8 @@ void main() {
         'nook_widget_type_icon',
         'nook_widget_note_title',
         'nook_widget_open_btn',
-        'nook_widget_list',
-        'nook_widget_empty',
+        'nook_widget_body_container',
+        'nook_widget_excerpt',
         'nook_widget_actions',
       ]) {
         expect(
@@ -54,7 +54,7 @@ void main() {
       );
     });
 
-    test('every row view the native service writes to exists', () {
+    test('every row view the native provider writes to exists', () {
       final row = read('$res/layout/nook_widget_row.xml');
       for (final id in const [
         'nook_row_heading',
@@ -141,26 +141,27 @@ void main() {
         'R.id.nook_widget_btn_voice',
         'R.id.nook_widget_btn_reminder',
         'R.id.nook_widget_open_btn',
-        'R.id.nook_widget_list',
+        'R.id.nook_widget_body_container',
+        'R.id.nook_widget_excerpt',
       ]) {
         expect(provider.contains(id), isTrue,
             reason: 'NookWidgetProvider.kt must bind $id.');
       }
-      expect(provider.contains('setRemoteAdapter'), isTrue);
-      expect(provider.contains('setEmptyView'), isTrue);
-      expect(provider.contains('notifyAppWidgetViewDataChanged'), isTrue);
-      expect(provider.contains('setPendingIntentTemplate'), isTrue);
+      expect(provider.contains('addView'), isTrue);
+      expect(provider.contains('setOnClickPendingIntent'), isTrue);
       expect(provider.contains('OPTION_APPWIDGET_MIN_HEIGHT'), isTrue);
       expect(provider.contains('onDeleted'), isTrue);
+      expect(provider.contains('RemoteViewsService'), isFalse);
     });
 
-    test('the widget service supports fill-in taps, strikethrough & levels',
+    test('the widget provider renders rows with strikethrough & heading levels',
         () {
-      final service = read('$kotlin/NookWidgetService.kt');
-      expect(service.contains('setOnClickFillInIntent'), isTrue);
-      expect(service.contains('STRIKE_THRU_TEXT_FLAG'), isTrue);
-      expect(service.contains('block.level'), isTrue);
-      expect(service.contains('EXTRA_APPWIDGET_ID'), isTrue);
+      final provider = read('$kotlin/NookWidgetProvider.kt');
+      expect(provider.contains('STRIKE_THRU_TEXT_FLAG'), isTrue);
+      expect(provider.contains('block.level'), isTrue);
+      expect(provider.contains('setOnClickPendingIntent'), isTrue);
+      final config = read('$kotlin/NookWidgetConfigActivity.kt');
+      expect(config.contains('EXTRA_APPWIDGET_ID'), isTrue);
     });
 
     test('the widget config activity is themed and supports search', () {
@@ -200,13 +201,11 @@ void main() {
     test('the manifest registers every widget component', () {
       final manifest = read('android/app/src/main/AndroidManifest.xml');
       expect(manifest.contains('.NookWidgetProvider'), isTrue);
-      expect(manifest.contains('.NookWidgetService'), isTrue);
       expect(manifest.contains('.NookWidgetConfigActivity'), isTrue);
       expect(manifest.contains('.NookQuickCaptureWidgetProvider'), isTrue);
       expect(manifest.contains('.NookRemindersWidgetProvider'), isTrue);
-      expect(manifest.contains('.NookRemindersWidgetService'), isTrue);
-      expect(manifest.contains('android.permission.BIND_REMOTEVIEWS'), isTrue);
       expect(manifest.contains('.QuickCaptureActivity'), isTrue);
+      expect(manifest.contains('BIND_REMOTEVIEWS'), isFalse);
     });
 
     test('Quick Capture Strip widget layout, info, and provider are wired', () {
@@ -230,19 +229,18 @@ void main() {
       );
     });
 
-    test('Upcoming Reminders widget layout, service, and provider are wired',
-        () {
+    test('Upcoming Reminders widget layout and provider are wired', () {
       final xml = read('$res/layout/nook_reminders_widget.xml');
       final row = read('$res/layout/nook_reminders_widget_row.xml');
       final info = read('$res/xml/nook_reminders_widget_info.xml');
       final provider = read('$kotlin/NookRemindersWidgetProvider.kt');
-      final service = read('$kotlin/NookRemindersWidgetService.kt');
-      expect(xml.contains('nook_rem_list'), isTrue);
+      expect(xml.contains('nook_rem_list_container'), isTrue);
+      expect(xml.contains('nook_rem_excerpt'), isTrue);
       expect(xml.contains('nook_rem_add_btn'), isTrue);
       expect(row.contains('nook_rem_row_root'), isTrue);
-      expect(provider.contains('notifyAppWidgetViewDataChanged'), isTrue);
-      expect(provider.contains('setPendingIntentTemplate'), isTrue);
-      expect(service.contains('setOnClickFillInIntent'), isTrue);
+      expect(provider.contains('addView'), isTrue);
+      expect(provider.contains('setOnClickPendingIntent'), isTrue);
+      expect(provider.contains('RemoteViewsService'), isFalse);
       expect(
         info.contains('android:previewLayout="@layout/nook_reminders_widget"'),
         isTrue,
@@ -277,13 +275,13 @@ void main() {
       expect(json['checked'], isTrue);
     });
 
-    test('every block kind has a row branch in the native service', () {
-      final service = read('$kotlin/NookWidgetService.kt');
+    test('every block kind has a row branch in the native provider', () {
+      final provider = read('$kotlin/NookWidgetProvider.kt');
       for (final kind in WidgetBlockKind.values) {
         expect(
-          service.contains('WidgetBlock.KIND_${kind.name.toUpperCase()}'),
+          provider.contains('WidgetBlock.KIND_${kind.name.toUpperCase()}'),
           isTrue,
-          reason: 'NookWidgetService.kt must render ${kind.name} blocks.',
+          reason: 'NookWidgetProvider.kt must render ${kind.name} blocks.',
         );
       }
     });

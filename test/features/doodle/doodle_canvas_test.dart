@@ -1,5 +1,5 @@
 import 'dart:ui' show PointerDeviceKind;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nook/features/doodle/doodle_canvas.dart';
 import 'package:nook/features/doodle/doodle_controller.dart';

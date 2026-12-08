@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tactile stationery surface pattern rendered subtly behind note content.
 enum PaperPattern {
