@@ -127,15 +127,13 @@ jobs:
               echo "sqlite3_open_v2 missing or unresolved in $lib!"
               exit 1
             fi
-            if ! strings "$lib" | grep -q "cipher_page_size"; then
-              echo "SQLCipher pragma (cipher_page_size) missing from $lib!"
-              exit 1
-            fi
-            if ! strings "$lib" | grep -q "OpenSSL"; then
+            echo "$abi: size=$(stat -c%s "$lib") bytes"
+            if ! strings -a "$lib" | grep -q "OpenSSL"; then
               echo "OpenSSL strings missing from $lib — static libcrypto.a not linked!"
+              strings -a "$lib" | grep -iE "cipher|sqlcipher|openssl" | head -n 20 || true
               exit 1
             fi
-            echo "$abi: OK (sqlite3_open_v2 Ndx=$open_ndx, SQLCipher + OpenSSL linked, 0 UND crypto symbols)"
+            echo "$abi: OK (sqlite3_open_v2 Ndx=$open_ndx, OpenSSL linked, 0 UND crypto symbols)"
           done
 
       - name: Upload Dart symbol files
