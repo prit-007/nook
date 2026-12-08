@@ -128,7 +128,7 @@ jobs:
               exit 1
             fi
             echo "$abi: size=$(stat -c%s "$lib") bytes"
-            if ! strings -a "$lib" | grep -q "OpenSSL"; then
+            if ! grep -qa "OpenSSL" "$lib"; then
               echo "OpenSSL strings missing from $lib — static libcrypto.a not linked!"
               strings -a "$lib" | grep -iE "cipher|sqlcipher|openssl" | head -n 20 || true
               exit 1
