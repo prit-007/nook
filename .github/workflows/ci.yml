@@ -116,18 +116,22 @@ jobs:
             test -f "$apk" || { echo "Missing $apk"; exit 1; }
             unzip -o -q "$apk" "lib/$abi/libsqlite3.so" -d "$TMP"
             lib="$TMP/lib/$abi/libsqlite3.so"
-            ndx=$(readelf -sW "$lib" | awk '$8 == "RAND_bytes" {print $7}' | head -1)
-            echo "$abi: RAND_bytes Ndx=$ndx"
-            if [ -z "$ndx" ] || [ "$ndx" = "UND" ]; then
-              echo "RAND_bytes is unresolved in $lib — crypto is not linked!"
+            undefs=$(readelf --dyn-syms -W "$lib" | awk '$7 == "UND" && $8 ~ /^(RAND_|EVP_|HMAC_|PKCS5_|AES_|SHA)/ {print $8}' || true)
+            if [ -n "$undefs" ]; then
+              echo "Unresolved crypto symbols in $lib:"
+              echo "$undefs"
               exit 1
             fi
-            undefs=$(readelf -sW "$lib" | awk '$7 == "UND" && $8 ~ /^(RAND_|EVP_|HMAC_|PKCS5_|AES_|SHA)/ {print $8}' || true)
-            if [ -n "$undefs" ]; then
-              echo "Warning: $abi has UND crypto symbols (may be benign):"
-              echo "$undefs"
+            key_ndx=$(readelf --dyn-syms -W "$lib" | awk '$8 == "sqlite3_key" {print $7}' | head -1)
+            if [ -z "$key_ndx" ] || [ "$key_ndx" = "UND" ]; then
+              echo "sqlite3_key missing or unresolved in $lib!"
+              exit 1
             fi
-            echo "$abi: OK"
+            if ! strings "$lib" | grep -q "OpenSSL"; then
+              echo "OpenSSL strings missing from $lib — static libcrypto.a not linked!"
+              exit 1
+            fi
+            echo "$abi: OK (sqlite3_key Ndx=$key_ndx, OpenSSL linked, 0 UND crypto symbols)"
           done
 
       - name: Upload Dart symbol files
