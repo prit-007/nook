@@ -27,6 +27,19 @@ SQLCIPHER_DIR=${1:?usage: android_build.sh <sqlcipher-dir> [platform ...]}
 shift
 PLATFORMS=("$@")
 
+# --- Ensure Flutter uses pubspec build number as versionCode --------------
+# Flutter 3.50+ may compute versionCode from versionName+buildNumber
+# (e.g. 1.1.1+22 -> 1022 instead of 22). Override via local.properties so
+# the Gradle plugin uses the pubspec build number directly.
+BUILD_NUMBER=$(sed -n 's/^version:.*+\([0-9]*\)$/\1/p' pubspec.yaml)
+VERSION_NAME=$(sed -n 's/^version: \([0-9.]*\)+.*/\1/p' pubspec.yaml)
+mkdir -p android
+if [ -f android/local.properties ]; then
+  sed -i "/^flutter.versionName=/d; /^flutter.versionCode=/d" android/local.properties
+fi
+echo "flutter.versionName=$VERSION_NAME" >> android/local.properties
+echo "flutter.versionCode=$BUILD_NUMBER" >> android/local.properties
+
 SQLCIPHER_TAG=v4.5.7
 OPENSSL_DIR=${NOOK_OPENSSL_DIR:-/opt/openssl-android}
 OPENSSL_VERSION=3.4.1
