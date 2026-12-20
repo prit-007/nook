@@ -7,6 +7,7 @@ import 'package:open_filex/open_filex.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/widgets/dock_safe_area.dart';
+import '../../core/widgets/safe_back_button.dart';
 import 'exports_directory.dart';
 import 'exports_repository.dart';
 
@@ -124,6 +125,7 @@ class _ExportsScreenState extends State<ExportsScreen> {
     return Scaffold(
       backgroundColor: scheme.surface,
       appBar: AppBar(
+        leading: const SafeBackButton(fallbackRoute: '/settings'),
         title: const Text(
           'Exports',
           style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: -0.5),

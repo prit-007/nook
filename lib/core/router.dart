@@ -14,6 +14,7 @@ import '../../features/editor/note_editor_screen.dart';
 import '../../features/editor/version_history_screen.dart';
 import '../../features/doodle/doodle_canvas_screen.dart';
 import '../../features/trash/trash_screen.dart';
+import '../../features/archive/archive_screen.dart';
 import '../../features/security/lock_screen.dart';
 import '../../features/security/locked_notes_screen.dart';
 import '../../features/sync_ui/sync_screen.dart';
@@ -183,6 +184,14 @@ final routerProvider = Provider<GoRouter>((ref) {
               state: state,
               type: EditorialTransitionType.fadeThrough,
               child: const TrashScreen(),
+            ),
+          ),
+          GoRoute(
+            path: '/archive',
+            pageBuilder: (context, state) => EditorialPageTransitions.buildPage(
+              state: state,
+              type: EditorialTransitionType.sharedAxis,
+              child: const ArchiveScreen(),
             ),
           ),
           GoRoute(

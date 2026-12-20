@@ -13,6 +13,7 @@ import '../../core/theme/nook_tokens.dart';
 
 import '../../core/providers/database_provider.dart';
 import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/safe_back_button.dart';
 import '../../data/repositories/search_repository.dart';
 import '../../data/tables/notes.dart';
 import 'widgets/note_card.dart';
@@ -148,11 +149,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             _onSearchChanged(text);
           },
         ),
-        leading: IconButton(
-          icon: const HugeIcon(
-              icon: HugeIcons.strokeRoundedArrowLeft01, size: 24),
+        leading: const SafeBackButton(
+          fallbackRoute: '/home',
           tooltip: 'Go back',
-          onPressed: () => context.pop(),
         ),
         actions: [
           if (_controller.text.isNotEmpty)

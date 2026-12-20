@@ -1007,7 +1007,8 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
               ),
               const SizedBox(height: 24),
               FilledButton.icon(
-                onPressed: () => context.pop(),
+                onPressed: () =>
+                    context.canPop() ? context.pop() : context.go('/home'),
                 icon: const HugeIcon(
                   icon: HugeIcons.strokeRoundedArrowLeft01,
                   size: 18,
@@ -1187,7 +1188,13 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                                         await _save();
                                       }
                                     }
-                                    if (mounted) router.pop();
+                                    if (mounted) {
+                                      if (router.canPop()) {
+                                        router.pop();
+                                      } else {
+                                        router.go('/home');
+                                      }
+                                    }
                                   },
                                   onInsertImage:
                                       _readOnly ? null : _insertImage,
@@ -1239,16 +1246,24 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     if (_autosaveController.isDirty) {
       if (_isEffectivelyEmpty() && widget.noteId == null) {
         await NoteRepository(_db!).permanentlyDelete(_note!.id);
-        if (mounted) router.pop();
+        if (mounted) {
+          router.canPop() ? router.pop() : router.go('/home');
+        }
         return;
       } else {
         try {
           await _save();
         } catch (_) {}
-        if (mounted) router.pop();
+        if (mounted) {
+          router.canPop() ? router.pop() : router.go('/home');
+        }
         return;
       }
     }
-    router.pop();
+    if (router.canPop()) {
+      router.pop();
+    } else {
+      router.go('/home');
+    }
   }
 }

@@ -221,23 +221,38 @@ class _DesktopNavigationSidebarState
                     },
                   ),
                 const SizedBox(height: 16),
-                if (_tags.isNotEmpty) ...[
-                  _SectionHeader(title: 'TAGS', scheme: scheme),
-                  for (final tag in _tags)
-                    _SidebarItem(
+                _SectionHeader(
+                  title: 'TAGS',
+                  scheme: scheme,
+                  trailing: IconButton(
+                    icon: const HugeIcon(
                       icon: HugeIcons.strokeRoundedTag01,
-                      label: tag.name,
-                      isSelected: false,
-                      onTap: () => context.push('/tags/${tag.id}'),
+                      size: 16,
                     ),
-                  const SizedBox(height: 16),
-                ],
+                    tooltip: 'View Tags',
+                    onPressed: () => context.push('/tags'),
+                  ),
+                ),
+                for (final tag in _tags)
+                  _SidebarItem(
+                    icon: HugeIcons.strokeRoundedTag01,
+                    label: tag.name,
+                    isSelected: false,
+                    onTap: () => context.push('/tags/${tag.id}'),
+                  ),
+                const SizedBox(height: 16),
                 _SectionHeader(title: 'SYSTEM', scheme: scheme),
                 _SidebarItem(
                   icon: HugeIcons.strokeRoundedCheckList,
                   label: 'Open Tasks',
                   isSelected: false,
                   onTap: () => context.push('/tasks'),
+                ),
+                _SidebarItem(
+                  icon: HugeIcons.strokeRoundedAlarmClock,
+                  label: 'Reminders',
+                  isSelected: false,
+                  onTap: () => context.push('/reminders'),
                 ),
                 _SidebarItem(
                   icon: HugeIcons.strokeRoundedDashboardSquare01,
@@ -256,6 +271,18 @@ class _DesktopNavigationSidebarState
                   label: 'Trash',
                   isSelected: false,
                   onTap: () => context.push('/trash'),
+                ),
+                _SidebarItem(
+                  icon: HugeIcons.strokeRoundedWifi01,
+                  label: 'Nearby Sync',
+                  isSelected: false,
+                  onTap: () => context.push('/sync'),
+                ),
+                _SidebarItem(
+                  icon: HugeIcons.strokeRoundedSettings01,
+                  label: 'Settings',
+                  isSelected: false,
+                  onTap: () => context.push('/settings'),
                 ),
                 const SizedBox(height: 24),
               ],

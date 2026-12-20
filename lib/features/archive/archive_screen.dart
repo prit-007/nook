@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../../core/providers/database_provider.dart';
+import '../../core/widgets/safe_back_button.dart';
 import '../../data/database.dart';
 import '../../data/repositories/note_repository.dart';
 
@@ -50,77 +51,80 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
+        leading: const SafeBackButton(fallbackRoute: '/home'),
         title: const Text('Archive'),
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _notes.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        HugeIcon(
-                          icon: HugeIcons.strokeRoundedArchive,
-                          size: 48,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'No archived notes',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Archive inactive notes to keep Home focused without deleting them.',
-                          style: TextStyle(color: scheme.onSurfaceVariant),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: _notes.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 8),
-                  itemBuilder: (context, index) {
-                    final note = _notes[index];
-                    return Card(
-                      child: ListTile(
-                        title: Text(
-                          note.title.trim().isEmpty
-                              ? 'Untitled'
-                              : note.title.trim(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: (note.plainText ?? '').trim().isEmpty
-                            ? null
-                            : Text(
-                                note.plainText!.trim(),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                        trailing: IconButton(
-                          tooltip: 'Unarchive',
-                          constraints: const BoxConstraints(
-                            minWidth: 48,
-                            minHeight: 48,
+      body: DesktopConstrainedBody(
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _notes.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          HugeIcon(
+                            icon: HugeIcons.strokeRoundedArchive,
+                            size: 48,
+                            color: scheme.onSurfaceVariant,
                           ),
-                          icon: HugeIcon(
-                            icon: HugeIcons.strokeRoundedUndo02,
-                            size: 20,
-                            color: scheme.primary,
+                          const SizedBox(height: 16),
+                          Text(
+                            'No archived notes',
+                            style: Theme.of(context).textTheme.titleMedium,
                           ),
-                          onPressed: () => _unarchive(note),
-                        ),
-                        onTap: () => context.push('/note/${note.id}'),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Archive inactive notes to keep Home focused without deleting them.',
+                            style: TextStyle(color: scheme.onSurfaceVariant),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: _notes.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 8),
+                    itemBuilder: (context, index) {
+                      final note = _notes[index];
+                      return Card(
+                        child: ListTile(
+                          title: Text(
+                            note.title.trim().isEmpty
+                                ? 'Untitled'
+                                : note.title.trim(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: (note.plainText ?? '').trim().isEmpty
+                              ? null
+                              : Text(
+                                  note.plainText!.trim(),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                          trailing: IconButton(
+                            tooltip: 'Unarchive',
+                            constraints: const BoxConstraints(
+                              minWidth: 48,
+                              minHeight: 48,
+                            ),
+                            icon: HugeIcon(
+                              icon: HugeIcons.strokeRoundedUndo02,
+                              size: 20,
+                              color: scheme.primary,
+                            ),
+                            onPressed: () => _unarchive(note),
+                          ),
+                          onTap: () => context.push('/note/${note.id}'),
+                        ),
+                      );
+                    },
+                  ),
+      ),
     );
   }
 }

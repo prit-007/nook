@@ -12,6 +12,7 @@ import '../../core/providers/database_provider.dart';
 import '../../core/providers/talker_provider.dart';
 import '../../core/providers/trash_retention_provider.dart';
 import '../../core/widgets/dock_safe_area.dart';
+import '../../core/widgets/safe_back_button.dart';
 import '../../data/repositories/attachment_repository.dart';
 import '../../data/repositories/checklist_item_repository.dart';
 import '../../data/repositories/notebook_repository.dart';
@@ -308,6 +309,7 @@ class _SettingsStorageScreenState extends ConsumerState<SettingsStorageScreen> {
     return Scaffold(
       backgroundColor: scheme.surface,
       appBar: AppBar(
+        leading: const SafeBackButton(fallbackRoute: '/settings'),
         title: const Text(
           'Storage & Backup',
           style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: -0.5),

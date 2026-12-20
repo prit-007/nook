@@ -9,6 +9,7 @@ import '../../core/platform/home_widget_service.dart';
 import '../../core/platform/widget_note_preview.dart';
 import '../../core/theme/nook_tokens.dart';
 import '../../core/widgets/dock_safe_area.dart';
+import '../../core/widgets/safe_back_button.dart';
 import '../home/widgets/home_widget_preview.dart';
 
 /// Gallery of Nook's home-screen widgets with interactive visual mockups and
@@ -48,6 +49,7 @@ class _WidgetsGalleryScreenState extends ConsumerState<WidgetsGalleryScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const SafeBackButton(fallbackRoute: '/settings'),
         title: const Text('Home Screen Widgets'),
         actions: [
           IconButton(

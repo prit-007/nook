@@ -6,6 +6,7 @@ import 'package:hugeicons/hugeicons.dart';
 
 import '../../core/app_info.dart';
 import '../../core/widgets/dock_safe_area.dart';
+import '../../core/widgets/safe_back_button.dart';
 
 /// Full editorial "About Us" screen for nook.
 ///
@@ -26,6 +27,7 @@ class SettingsAboutScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: scheme.surface,
       appBar: AppBar(
+        leading: const SafeBackButton(fallbackRoute: '/settings'),
         title: Text(
           'Manifesto',
           style: text.titleLarge?.copyWith(

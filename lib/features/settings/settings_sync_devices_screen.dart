@@ -5,6 +5,7 @@ import 'package:hugeicons/hugeicons.dart';
 import '../../core/providers/database_provider.dart';
 import '../../core/providers/talker_provider.dart';
 import '../../core/widgets/dock_safe_area.dart';
+import '../../core/widgets/safe_back_button.dart';
 import '../../data/repositories/sync_log_repository.dart';
 import '../../sync/sync_orchestrator.dart';
 import '../../sync/transport/sync_transport.dart';
@@ -33,7 +34,10 @@ class _SettingsSyncDevicesScreenState
     final syncState = ref.watch(syncOrchestratorProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Sync Devices')),
+      appBar: AppBar(
+        leading: const SafeBackButton(fallbackRoute: '/settings'),
+        title: const Text('Sync Devices'),
+      ),
       body: Column(
         children: [
           if (syncState.selectedDevice != null)
