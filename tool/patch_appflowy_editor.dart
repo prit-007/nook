@@ -42,6 +42,10 @@ Future<void> main() async {
         'slash_command.dart',
       ) &&
       ok;
+  ok = _patchMobileToolbarV2(
+        '$base/editor/toolbar/mobile/mobile_toolbar_v2.dart',
+      ) &&
+      ok;
   if (!ok) exitCode = 1;
 }
 
@@ -126,5 +130,61 @@ bool _patchSlashCommand(String path) {
   source = source.replaceFirst(anchor, patched);
   file.writeAsStringSync(source);
   stdout.writeln('appflowy_editor: patched slash_command.dart mobile guard.');
+  return true;
+}
+
+bool _patchMobileToolbarV2(String path) {
+  final file = File(path);
+  if (!file.existsSync()) {
+    stderr.writeln('appflowy_editor: not found at $path');
+    return false;
+  }
+
+  var source = file.readAsStringSync();
+  if (source.contains('// nook: keep mobile toolbar menu height non-zero')) {
+    stdout.writeln('appflowy_editor: mobile_toolbar_v2.dart already patched.');
+    return true;
+  }
+
+  const anchor = '''            var keyboardHeight = height;
+            if (defaultTargetPlatform == TargetPlatform.android) {
+              if (!showingMenu) {
+                keyboardHeight = max(
+                  keyboardHeight,
+                  MediaQuery.of(context).viewInsets.bottom,
+                );
+              }
+            }''';
+
+  const patched =
+      '''            // nook: keep mobile toolbar menu height non-zero when opened
+            var keyboardHeight = height;
+            final viewInsetsBottom = MediaQuery.of(context).viewInsets.bottom;
+            if (!showingMenu && viewInsetsBottom > 0) {
+              keyboardHeight = max(keyboardHeight, viewInsetsBottom);
+              if (canUpdateCachedKeyboardHeight &&
+                  keyboardHeight > cachedKeyboardHeight.value) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted && canUpdateCachedKeyboardHeight) {
+                    cachedKeyboardHeight.value = keyboardHeight;
+                  }
+                });
+              }
+            }
+            if (showingMenu) {
+              keyboardHeight = max(keyboardHeight, 280.0);
+            }''';
+
+  final index = source.indexOf(anchor);
+  if (index == -1) {
+    stderr.writeln(
+        'appflowy_editor: mobile_toolbar_v2.dart anchor not found; refusing to patch.');
+    return false;
+  }
+
+  source = source.replaceFirst(anchor, patched);
+  file.writeAsStringSync(source);
+  stdout
+      .writeln('appflowy_editor: patched mobile_toolbar_v2.dart menu height.');
   return true;
 }

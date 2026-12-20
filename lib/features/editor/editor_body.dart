@@ -305,15 +305,19 @@ class _EditorBodyState extends State<EditorBody> {
 
       return MobileToolbarV2(
         editorState: widget.editorState,
+        toolbarHeight: 54,
+        borderRadius: 12,
+        buttonHeight: 42,
+        buttonSpacing: 10,
         backgroundColor:
-            widget.noteScheme.surfaceContainerHighest.withValues(alpha: 0.55),
+            widget.noteScheme.surfaceContainerHigh.withValues(alpha: 0.96),
         foregroundColor: widget.noteScheme.onSurface,
         iconColor: widget.noteScheme.onSurface,
         itemHighlightColor: widget.noteScheme.primary,
         primaryColor: widget.noteScheme.primary,
         onPrimaryColor: widget.noteScheme.onPrimary,
         itemOutlineColor:
-            widget.noteScheme.outlineVariant.withValues(alpha: 0.4),
+            widget.noteScheme.outlineVariant.withValues(alpha: 0.45),
         toolbarItems: buildMobileToolbarItems(
           context: context,
           editorState: widget.editorState,

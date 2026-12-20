@@ -448,7 +448,7 @@ class NookBlocksMenuState extends State<NookBlocksMenu> {
 
     return GridView(
       shrinkWrap: true,
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.all(12),
       gridDelegate: buildMobileToolbarMenuGridDelegate(
         mobileToolbarStyle: style,
         crossAxisCount: 2,

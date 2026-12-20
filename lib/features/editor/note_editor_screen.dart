@@ -1130,10 +1130,21 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 8),
                               decoration: BoxDecoration(
-                                color: noteScheme.surfaceContainerHighest
-                                    .withValues(
-                                        alpha: context.tokens.glassOpacity),
+                                color: noteScheme.surfaceContainerHigh
+                                    .withValues(alpha: 0.9),
                                 borderRadius: context.tokens.borderRadiusLg,
+                                border: Border.all(
+                                  color: noteScheme.outlineVariant
+                                      .withValues(alpha: 0.35),
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: noteScheme.shadow
+                                        .withValues(alpha: 0.08),
+                                    blurRadius: 12,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
                               ),
                               child: AnimatedBuilder(
                                 animation: Listenable.merge([
