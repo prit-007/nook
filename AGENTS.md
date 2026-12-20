@@ -4,7 +4,7 @@
 - Single-package Flutter app (not a monorepo).
 - SDK constraint: Dart `>=3.6.0 <4.0.0` (Dart 3.14.2), Flutter stable (CI pins 3.50.2).
 - Entry point: `lib/main.dart`.
-- Status: v1.1.0 (three home-screen widgets — pinned note, Quick Capture Strip, Upcoming Reminders — floating Quick Capture, voice memos, exact-alarm reminders, full-fidelity sync, 1,928 tests).
+- Status: v1.1.2 (three home-screen widgets — pinned note, Quick Capture Strip, Upcoming Reminders — floating Quick Capture, voice memos, exact-alarm reminders, full-fidelity sync, adaptive desktop/foldable navigation, 1,928+ tests).
 - Docs: `docs/notes-app-masterplan.md` (product/roadmap), `docs/notes-app-detailed-plan.md` (schema/architecture/protocols), `docs/SYNC-LIBP2P-TRANSPORT.md` (current sync transport reference), `docs/adr/` (architecture decision records).
 
 ## Code generation
@@ -45,8 +45,8 @@ flutter test --coverage -x network
 - Release builds are split per ABI: `flutter build apk --release --split-per-abi`
   produces `app-armeabi-v7a/arm64-v8a/x86_64-release.apk`. The gradle block in
   `android/app/build.gradle.kts` re-encodes each ABI's version code as
-  `base × 10 + offset` (v7a=1, arm64=2, x86_64=3) — **base 21 → 211/212/213**
-  for v1.1.0 (`version: 1.1.0+21`) — so
+  `base × 10 + offset` (v7a=1, arm64=2, x86_64=3) — **base 23 → 231/232/233**
+  for v1.1.2 (`version: 1.1.2+23`) — so
   F-Droid's `VercodeOperation: ['%c * 10 + 1', '%c * 10 + 2', '%c * 10 + 3']`
   matches. Bump the base code in `pubspec.yaml` (version `x.y.z+N`) for every
   release; the offsets stay fixed.

@@ -1,0 +1,6 @@
+Nook 1.1.2 — Desktop & Foldable Navigation + Split-ABI Fix
+
+- Fixed Archive route and added Settings, Reminders, and Sync links to the 3-pane desktop sidebar.
+- Added quick-access Sync, Archive, and Trash actions to the wide/landscape NavigationRail.
+- Ensured safe back navigation and readable desktop layouts across all sub-screens.
+- Fixed split-ABI Android version codes on Flutter 3.50+.

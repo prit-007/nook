@@ -85,7 +85,7 @@ kotlin {
 }
 
 // F-Droid/Play ABI split version codes, matching the `%c * 10 + {1,2,3}` scheme:
-// base versionCode 22 → 221 (armeabi-v7a), 222 (arm64-v8a), 223 (x86_64).
+// base versionCode 23 → 231 (armeabi-v7a), 232 (arm64-v8a), 233 (x86_64).
 //
 // Since Flutter 3.50+, FlutterPlugin.kt configures split versionCodes in its own
 // `androidComponents.onVariants` callback (`abi * 1000 + base`). Registering our
