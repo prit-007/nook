@@ -1,0 +1,7 @@
+Nook 1.0.0 — Security, Sync v2 & Living Vault
+
+- Argon2id vault password wrapping with persistent PIN lockout and 24-word recovery key.
+- Lossless encrypted `.nookbackup` export & restore with cross-platform media recovery.
+- Sync v2: HLC conflict tracking, tombstone non-resurrection, chunked SHA-256 transfers, and key-bound pairing codes.
+- Cross-note Open Tasks view, backlinks with unlinked mentions, and structured search filters (`tag:`, `in:`, `is:`).
+- Material 3 Expressive styling, atmosphere presets, and 100% FOSS dependencies.

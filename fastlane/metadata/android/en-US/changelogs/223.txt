@@ -1,0 +1,7 @@
+Nook 1.1.1 — Editor UX, Checklist Drag & Privacy Polish
+
+- Fixed bottom editor toolbar menus collapsing when opened on Android.
+- Checklist items can now be dragged from anywhere on the tile, with a refreshed look and clearer empty state.
+- Polished editor app bar and toolbar legibility.
+- Removed unused plugin-injected media/storage permissions.
+- Added encryption-at-rest status in Settings → Security.

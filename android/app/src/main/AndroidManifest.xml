@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Sync transport (UDX/libp2p) + mDNS discovery -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
@@ -18,6 +19,14 @@
                      android:usesPermissionFlags="neverForLocation"/>
     <!-- Camera for QR code scanning during sync pairing -->
     <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- Nook uses Android's system Photo Picker and Storage Access Framework
+         (SAF) for images and backups, and app-private storage for voice memos,
+         so plugin-injected broad media/storage permissions are not needed. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove"/>
     <application
         android:label="nook"
         android:name="${applicationName}"

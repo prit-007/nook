@@ -5,6 +5,19 @@ All notable changes to Nook are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-20
+
+### Editor & Checklist UX
+- **Fixed bottom toolbar menu collapse (`MobileToolbarV2`):** Patched keyboard height caching so Blocks, Text Styling, and Color Picker menus stay open at full height instead of collapsing to 0 on Android.
+- **Whole-tile checklist dragging & polish:** Active checklist tiles can now be dragged from anywhere via long-press (`ReorderableDelayedDragStartListener`) in addition to the drag handle, with elevated drag feedback, refined borders, larger checkbox tap targets, and a clearer empty state.
+- **Note editor visual polish:** Improved contrast, borders, and spacing on the floating glass app bar, mobile toolbar, and block picker grid.
+
+### F-Droid, Permissions & Privacy
+- **Minimized Android permissions:** Removed plugin-injected `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_MEDIA_AUDIO`, `READ_EXTERNAL_STORAGE`, and `WRITE_EXTERNAL_STORAGE` permissions from the merged manifest (Nook uses Android's system Photo Picker and SAF).
+- **Encryption-at-rest indicator:** Added an **Encrypted at Rest** status card in **Settings → Security** showing SQLCipher AES-256 and keystore / Vault Password wrapping status.
+- **Fastlane metadata:** Added `icon.png`, split-ABI changelogs, and updated `full_description.txt` to document Voice Memos, Reminders, Widgets, Quick Capture, Vault Password, and Bulk Export.
+- **Toolchain & widget fixes:** Upgraded to Flutter 3.50.2 / Dart 3.14.2 (`freezed ^4.0.1`, `drift ^2.35.0`) and verified home-screen widget & Quick Capture reliability.
+
 ## [1.1.0] - 2026-12-07
 
 ### Home-Screen Widgets & One-Tap Capture

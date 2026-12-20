@@ -544,10 +544,44 @@ class _ChecklistEditorState extends ConsumerState<ChecklistEditor> {
                     child: CircularProgressIndicator(color: scheme.primary))
                 : _items.isEmpty && _archivedItems.isEmpty
                     ? Center(
-                        child: Text(
-                          'A fresh start.',
-                          style: textTheme.titleMedium?.copyWith(
-                            color: scheme.onSurface.withValues(alpha: 0.7),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 32),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 56,
+                                height: 56,
+                                decoration: BoxDecoration(
+                                  color: scheme.primaryContainer
+                                      .withValues(alpha: 0.45),
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                                child: Center(
+                                  child: HugeIcon(
+                                    icon: HugeIcons.strokeRoundedCheckList,
+                                    size: 26,
+                                    color: scheme.primary,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              Text(
+                                'A fresh start.',
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: scheme.onSurface,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Tap + below to add your first task',
+                                textAlign: TextAlign.center,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       )
@@ -573,6 +607,23 @@ class _ChecklistEditorState extends ConsumerState<ChecklistEditor> {
                             sliver: SliverReorderableList(
                               itemCount: _items.length,
                               onReorderItem: _reorder,
+                              proxyDecorator: (child, index, animation) {
+                                return AnimatedBuilder(
+                                  animation: animation,
+                                  builder: (context, child) => Material(
+                                    elevation: 8 * animation.value,
+                                    shadowColor:
+                                        scheme.shadow.withValues(alpha: 0.25),
+                                    borderRadius: BorderRadius.circular(18),
+                                    color: Colors.transparent,
+                                    child: Transform.scale(
+                                      scale: 1.0 + (0.02 * animation.value),
+                                      child: child,
+                                    ),
+                                  ),
+                                  child: child,
+                                );
+                              },
                               itemBuilder: (context, index) {
                                 return _SwipeableTile(
                                   key: ValueKey(_items[index].id),
@@ -986,41 +1037,50 @@ class _ChecklistTileState extends State<_ChecklistTile> {
     final scheme = NoteThemeScope.of(context);
     final textTheme = NoteThemeScope.textThemeOf(context);
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    final tile = Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: widget.checked
-            ? scheme.surfaceContainerLow.withValues(alpha: 0.4)
+            ? scheme.surfaceContainerLow.withValues(alpha: 0.45)
             : scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: scheme.outlineVariant.withValues(
+            alpha: widget.checked ? 0.2 : 0.42,
+          ),
+        ),
       ),
       child: Row(
         children: [
           GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: widget.onToggle,
-            child: AnimatedContainer(
-              duration: AppMotion.short4,
-              curve: AppMotion.emphasizedDecelerate,
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: widget.checked ? scheme.primary : Colors.transparent,
-                border: Border.all(
-                  color: widget.checked ? scheme.primary : scheme.outline,
-                  width: 2,
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: AnimatedContainer(
+                duration: AppMotion.short4,
+                curve: AppMotion.emphasizedDecelerate,
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: widget.checked ? scheme.primary : Colors.transparent,
+                  border: Border.all(
+                    color: widget.checked ? scheme.primary : scheme.outline,
+                    width: 2,
+                  ),
                 ),
+                child: widget.checked
+                    ? HugeIcon(
+                        icon: HugeIcons.strokeRoundedCheckmarkCircle01,
+                        size: 16,
+                        color: scheme.onPrimary)
+                    : null,
               ),
-              child: widget.checked
-                  ? HugeIcon(
-                      icon: HugeIcons.strokeRoundedCheckmarkCircle01,
-                      size: 16,
-                      color: scheme.onPrimary)
-                  : null,
             ),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 10),
           Expanded(
             child: _editing
                 ? TextField(
@@ -1091,15 +1151,27 @@ class _ChecklistTileState extends State<_ChecklistTile> {
             onPressed: widget.onDelete,
             visualDensity: VisualDensity.compact,
           ),
-          ReorderableDragStartListener(
-            index: widget.index,
-            child: HugeIcon(
-                icon: HugeIcons.strokeRoundedDrag01,
-                size: 22,
-                color: scheme.onSurface.withValues(alpha: 0.6)),
-          ),
+          if (!widget.checked)
+            ReorderableDragStartListener(
+              index: widget.index,
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: HugeIcon(
+                    icon: HugeIcons.strokeRoundedDrag01,
+                    size: 20,
+                    color: scheme.onSurface.withValues(alpha: 0.55)),
+              ),
+            ),
         ],
       ),
+    );
+
+    if (widget.checked || _editing) {
+      return tile;
+    }
+    return ReorderableDelayedDragStartListener(
+      index: widget.index,
+      child: tile,
     );
   }
 }
