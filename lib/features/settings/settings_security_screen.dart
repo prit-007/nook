@@ -51,6 +51,30 @@ class SettingsSecurityScreen extends ConsumerWidget {
         children: [
           _buildGlassCard(
             scheme,
+            child: ListTile(
+              leading: HugeIcon(
+                icon: HugeIcons.strokeRoundedDatabaseLocked,
+                color: scheme.primary,
+                size: 28,
+              ),
+              title: const Text(
+                'Encrypted at Rest',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              subtitle: Text(
+                vaultProv.enabled
+                    ? 'SQLCipher AES-256 · Key wrapped by Vault Password'
+                    : 'SQLCipher AES-256 · Key stored in device keystore',
+                style: TextStyle(
+                  color: scheme.onSurfaceVariant,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          _buildGlassCard(
+            scheme,
             child: SwitchListTile.adaptive(
               title: const Text(
                 'Biometric Lock',

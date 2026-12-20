@@ -1,0 +1,7 @@
+Nook 1.1.0 — Widgets, Voice Memos & Reminders
+
+- Three home-screen widgets (pinned note, Quick Capture Strip, Upcoming Reminders) with Material You theming and in-app gallery.
+- Floating Quick Capture overlay, 5 launcher shortcuts, and Android Quick Settings tile.
+- Voice memo recording & playback plus opt-in offline dictation.
+- Exact-alarm reminders with Done/Snooze actions and reboot persistence.
+- Draft auto-save, plain-text (`.txt`) export, and offline-first privacy hardening.
