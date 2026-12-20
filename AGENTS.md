@@ -50,11 +50,13 @@ flutter test --coverage -x network
   F-Droid's `VercodeOperation: ['%c * 10 + 1', '%c * 10 + 2', '%c * 10 + 3']`
   matches. Bump the base code in `pubspec.yaml` (version `x.y.z+N`) for every
   release; the offsets stay fixed.
-- The override MUST be `android.applicationVariants.configureEach` (registered
-  after the Flutter Gradle plugin's own `abi*1000+base` override at
-  `FlutterPlugin.kt`), because `configureEach` runs in registration order and
-  the later block wins. `androidComponents.onVariants` is overwritten by the
-  plugin and yields `1xxx/2xxx/4xxx` codes — do not switch back.
+- The override MUST be `androidComponents.onVariants` (registered after
+  `plugins { id("dev.flutter.flutter-gradle-plugin") }` in
+  `android/app/build.gradle.kts`), because Flutter 3.50+ sets
+  `abi * 1000 + base` inside its own `androidComponents.onVariants` callback in
+  `FlutterPlugin.kt` and `onVariants` callbacks run in registration order so
+  the later block wins. The legacy `applicationVariants.configureEach` is
+  overwritten by the plugin in 3.50+ and yields `10xxx` codes.
 - Release builds use `--obfuscate --split-debug-info=build/symbols` (smaller
   `libapp.so`; symbols archived by CI for `flutter symbolize`). The F-Droid
   metadata (`metadata/com.devparadise.nook.yml` in the fdroiddata repo) uses

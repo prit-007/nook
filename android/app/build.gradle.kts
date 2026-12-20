@@ -1,4 +1,4 @@
-import com.android.build.gradle.api.ApkVariantOutput
+import com.android.build.api.variant.FilterConfiguration
 import java.util.Properties
 
 // Per-ABI version codes (F-Droid's required scheme): base versionCode ×10 +
@@ -85,21 +85,23 @@ kotlin {
 }
 
 // F-Droid/Play ABI split version codes, matching the `%c * 10 + {1,2,3}` scheme:
-// base versionCode 6 → 61 (armeabi-v7a), 62 (arm64-v8a), 63 (x86_64).
+// base versionCode 22 → 221 (armeabi-v7a), 222 (arm64-v8a), 223 (x86_64).
 //
-// This MUST be `applicationVariants.configureEach` (registered after the Flutter
-// plugin's own configureEach at FlutterPlugin.kt, which sets `abi*1000+base`):
-// configureEach actions run in registration order, so this block runs last and
-// wins. `androidComponents.onVariants` runs at a different point in AGP 9 and
-// ends up overwritten by the plugin's `abi*1000+base`.
-@Suppress("DEPRECATION")
-android.applicationVariants.configureEach {
-    val variant = this
-    variant.outputs.forEach { output ->
-        val abiVersionCode = abiCodes[output.filters.find { it.filterType == "ABI" }?.identifier]
-        if (abiVersionCode != null) {
-            (output as ApkVariantOutput).versionCodeOverride =
-                variant.versionCode * 10 + abiVersionCode
+// Since Flutter 3.50+, FlutterPlugin.kt configures split versionCodes in its own
+// `androidComponents.onVariants` callback (`abi * 1000 + base`). Registering our
+// `androidComponents.onVariants` block here (after `plugins { id("dev.flutter.flutter-gradle-plugin") }`)
+// runs after the plugin's callback so our `%c * 10 + offset` value wins.
+androidComponents {
+    onVariants { variant ->
+        val baseCode = flutter.versionCode
+        variant.outputs.forEach { output ->
+            val abi = output.filters.find {
+                it.filterType == FilterConfiguration.FilterType.ABI
+            }?.identifier
+            val abiVersionCode = abiCodes[abi]
+            if (abiVersionCode != null) {
+                output.versionCode.set(baseCode * 10 + abiVersionCode)
+            }
         }
     }
 }
