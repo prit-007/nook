@@ -2,8 +2,17 @@ import com.android.build.api.variant.FilterConfiguration
 import java.util.Properties
 
 // Per-ABI version codes (F-Droid's required scheme): base versionCode ×10 +
-// ABI offset → base 6 = 61 (armeabi-v7a), 62 (arm64-v8a), 63 (x86_64).
+// ABI offset → base 23 = 231 (armeabi-v7a), 232 (arm64-v8a), 233 (x86_64).
 val abiCodes = mapOf("armeabi-v7a" to 1, "arm64-v8a" to 2, "x86_64" to 3)
+
+// Read version directly from pubspec.yaml to avoid Flutter 3.50+ computing
+// versionCode from versionName instead of the pubspec build number. This
+// guarantees the F-Droid ABI split scheme (%c * 10 + {1,2,3}) produces
+// correct codes regardless of how the Flutter plugin derives versionCode.
+val pubspecText = rootProject.file("pubspec.yaml").readText()
+val pubspecVersionLine = pubspecText.lines().firstOrNull { it.startsWith("version:") }
+val pubspecVersionName = pubspecVersionLine?.substringBefore('+')?.trim() ?: "1.0.0"
+val pubspecBuildNumber = pubspecVersionLine?.substringAfterLast('+')?.toInt() ?: 1
 
 plugins {
     id("com.android.application")
@@ -41,8 +50,8 @@ android {
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = 36
-        versionCode = flutter.versionCode
-        versionName = flutter.versionName
+        versionCode = pubspecBuildNumber
+        versionName = pubspecVersionName
     }
 
     signingConfigs {
@@ -68,7 +77,7 @@ android {
     }
 
     dependenciesInfo {
-        includeInApk = false
+        includeInApk = true
         includeInBundle = false
     }
 }
@@ -93,7 +102,7 @@ kotlin {
 // runs after the plugin's callback so our `%c * 10 + offset` value wins.
 androidComponents {
     onVariants { variant ->
-        val baseCode = flutter.versionCode
+        val baseCode = pubspecBuildNumber
         variant.outputs.forEach { output ->
             val abi = output.filters.find {
                 it.filterType == FilterConfiguration.FilterType.ABI
