@@ -5,14 +5,26 @@ import java.util.Properties
 // ABI offset → base 23 = 231 (armeabi-v7a), 232 (arm64-v8a), 233 (x86_64).
 val abiCodes = mapOf("armeabi-v7a" to 1, "arm64-v8a" to 2, "x86_64" to 3)
 
-// Read version directly from pubspec.yaml to avoid Flutter 3.50+ computing
-// versionCode from versionName instead of the pubspec build number. This
-// guarantees the F-Droid ABI split scheme (%c * 10 + {1,2,3}) produces
-// correct codes regardless of how the Flutter plugin derives versionCode.
-val pubspecText = rootProject.file("pubspec.yaml").readText()
-val pubspecVersionLine = pubspecText.lines().firstOrNull { it.startsWith("version:") }
-val pubspecVersionName = pubspecVersionLine?.substringBefore('+')?.trim() ?: "1.0.0"
-val pubspecBuildNumber = pubspecVersionLine?.substringAfterLast('+')?.toInt() ?: 1
+// Read version directly from ../pubspec.yaml (rootProject is android/) to avoid
+// Flutter 3.50+ computing versionCode from versionName instead of the pubspec
+// build number. This guarantees the F-Droid ABI split scheme (%c * 10 + {1,2,3})
+// produces correct codes regardless of how the Flutter plugin derives versionCode.
+val pubspecFile = rootProject.file("../pubspec.yaml")
+val pubspecVersionLine = if (pubspecFile.exists()) {
+    pubspecFile.readLines().firstOrNull { it.trimStart().startsWith("version:") }
+} else {
+    null
+}
+val pubspecVersionName = pubspecVersionLine
+    ?.substringAfter(':')
+    ?.substringBefore('+')
+    ?.trim()
+    ?: "1.0.0"
+val pubspecBuildNumber = pubspecVersionLine
+    ?.substringAfterLast('+')
+    ?.trim()
+    ?.toIntOrNull()
+    ?: 1
 
 plugins {
     id("com.android.application")
@@ -77,7 +89,7 @@ android {
     }
 
     dependenciesInfo {
-        includeInApk = true
+        includeInApk = false
         includeInBundle = false
     }
 }
