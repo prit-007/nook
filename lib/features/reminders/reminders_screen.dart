@@ -12,6 +12,7 @@ import '../../core/providers/database_provider.dart';
 import '../../core/theme/nook_tokens.dart';
 import '../../core/widgets/dock_safe_area.dart';
 import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/safe_back_button.dart';
 import '../../data/database.dart';
 import '../../data/repositories/note_repository.dart';
 import '../../data/repositories/reminder_repository.dart';
@@ -114,6 +115,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     return Scaffold(
       backgroundColor: scheme.surface,
       appBar: AppBar(
+        leading: const SafeBackButton(fallbackRoute: '/home'),
         title: const Text(
           'Reminders',
           style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: -0.5),
@@ -133,100 +135,102 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
           const SizedBox(width: 8),
         ],
       ),
-      body: _loading
-          ? Center(child: CircularProgressIndicator(color: scheme.primary))
-          : _reminders.isEmpty
-              ? const EmptyState(
-                  icon: HugeIcons.strokeRoundedAlarmClock,
-                  title: 'No reminders yet',
-                  subtitle:
-                      'Schedule reminders from any note or tap + to add one.',
-                  animate: false,
-                )
-              : RefreshIndicator(
-                  onRefresh: _load,
-                  color: scheme.primary,
-                  child: ListView.separated(
-                    padding: EdgeInsets.fromLTRB(
-                      16,
-                      12,
-                      16,
-                      DockSafeArea.bottomOf(context) + 24,
-                    ),
-                    itemCount: _reminders.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) {
-                      final r = _reminders[index];
-                      final repeatLabel = _repeatLabel(r.repeat);
-                      final formattedTime =
-                          DateFormat('EEE, MMM d · HH:mm').format(r.fireAt);
+      body: DesktopConstrainedBody(
+        child: _loading
+            ? Center(child: CircularProgressIndicator(color: scheme.primary))
+            : _reminders.isEmpty
+                ? const EmptyState(
+                    icon: HugeIcons.strokeRoundedAlarmClock,
+                    title: 'No reminders yet',
+                    subtitle:
+                        'Schedule reminders from any note or tap + to add one.',
+                    animate: false,
+                  )
+                : RefreshIndicator(
+                    onRefresh: _load,
+                    color: scheme.primary,
+                    child: ListView.separated(
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        12,
+                        16,
+                        DockSafeArea.bottomOf(context) + 24,
+                      ),
+                      itemCount: _reminders.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 10),
+                      itemBuilder: (context, index) {
+                        final r = _reminders[index];
+                        final repeatLabel = _repeatLabel(r.repeat);
+                        final formattedTime =
+                            DateFormat('EEE, MMM d · HH:mm').format(r.fireAt);
 
-                      return Material(
-                        color: scheme.surfaceContainerLow,
-                        borderRadius: tokens.borderRadiusLg,
-                        child: ListTile(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: tokens.borderRadiusLg,
-                          ),
-                          leading: HugeIcon(
-                            icon: HugeIcons.strokeRoundedAlarmClock,
-                            size: 22,
-                            color: scheme.primary,
-                          ),
-                          title: Text(
-                            r.title.isEmpty ? 'Untitled reminder' : r.title,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: scheme.onSurface,
+                        return Material(
+                          color: scheme.surfaceContainerLow,
+                          borderRadius: tokens.borderRadiusLg,
+                          child: ListTile(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: tokens.borderRadiusLg,
                             ),
-                          ),
-                          subtitle: Row(
-                            children: [
-                              Text(
-                                formattedTime,
-                                style: TextStyle(
-                                  fontSize: NookTokens.kFontFloor,
-                                  color: scheme.onSurfaceVariant,
-                                ),
+                            leading: HugeIcon(
+                              icon: HugeIcons.strokeRoundedAlarmClock,
+                              size: 22,
+                              color: scheme.primary,
+                            ),
+                            title: Text(
+                              r.title.isEmpty ? 'Untitled reminder' : r.title,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: scheme.onSurface,
                               ),
-                              if (repeatLabel.isNotEmpty) ...[
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 2,
+                            ),
+                            subtitle: Row(
+                              children: [
+                                Text(
+                                  formattedTime,
+                                  style: TextStyle(
+                                    fontSize: NookTokens.kFontFloor,
+                                    color: scheme.onSurfaceVariant,
                                   ),
-                                  decoration: BoxDecoration(
-                                    color: scheme.secondaryContainer,
-                                    borderRadius: tokens.borderRadiusPill,
-                                  ),
-                                  child: Text(
-                                    repeatLabel,
-                                    style: TextStyle(
-                                      fontSize: NookTokens.kFontFloor,
-                                      fontWeight: FontWeight.w600,
-                                      color: scheme.onSecondaryContainer,
+                                ),
+                                if (repeatLabel.isNotEmpty) ...[
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: scheme.secondaryContainer,
+                                      borderRadius: tokens.borderRadiusPill,
+                                    ),
+                                    child: Text(
+                                      repeatLabel,
+                                      style: TextStyle(
+                                        fontSize: NookTokens.kFontFloor,
+                                        fontWeight: FontWeight.w600,
+                                        color: scheme.onSecondaryContainer,
+                                      ),
                                     ),
                                   ),
-                                ),
+                                ],
                               ],
-                            ],
-                          ),
-                          onTap: () => context.push('/note/${r.noteId}'),
-                          trailing: IconButton(
-                            icon: HugeIcon(
-                              icon: HugeIcons.strokeRoundedDelete01,
-                              size: 20,
-                              color: scheme.error,
                             ),
-                            tooltip: 'Delete reminder',
-                            onPressed: () => _deleteReminder(r.id),
+                            onTap: () => context.push('/note/${r.noteId}'),
+                            trailing: IconButton(
+                              icon: HugeIcon(
+                                icon: HugeIcons.strokeRoundedDelete01,
+                                size: 20,
+                                color: scheme.error,
+                              ),
+                              tooltip: 'Delete reminder',
+                              onPressed: () => _deleteReminder(r.id),
+                            ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
-                ),
+      ),
     );
   }
 }

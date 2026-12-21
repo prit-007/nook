@@ -80,7 +80,7 @@ Three clauses, three promises:
 
 ## Status
 
-🚧 **v1.1.0** — Encrypted local-first notes, three home-screen widgets
+🚧 **v1.1.2** — Encrypted local-first notes, three home-screen widgets
 (Material You pinned-note widget, Quick Capture Strip, Upcoming Reminders),
 floating Quick Capture (`QuickCaptureActivity`, app shortcuts, Quick Settings
 tile, Android share target), a live mockups gallery with in-app widget
@@ -93,7 +93,7 @@ export/import, in-app log viewer, and Windows/Linux installers.
 > validated on real hardware, and mDNS discovery is unproven on some Android
 > stacks. Do not rely on sync for anything you cannot afford to lose.
 
-Current `pubspec.yaml` version: **1.1.0+21**. See
+Current `pubspec.yaml` version: **1.1.2+23**. See
 [`docs/IMPLEMENTATION-CHECKLIST.md`](docs/IMPLEMENTATION-CHECKLIST.md).
 
 ## Features

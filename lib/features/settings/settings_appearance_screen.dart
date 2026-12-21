@@ -9,6 +9,7 @@ import '../../core/theme/atmosphere_theme.dart';
 import '../../core/theme/design_tokens.dart';
 import '../../core/widgets/dock_safe_area.dart';
 import '../../core/widgets/paper_texture_painter.dart';
+import '../../core/widgets/safe_back_button.dart';
 import '../../data/tables/notes.dart';
 import '../home/widgets/note_type_morph_selector.dart';
 import 'widgets/mihon_theme_card.dart';
@@ -30,6 +31,7 @@ class SettingsAppearanceScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: scheme.surface,
       appBar: AppBar(
+        leading: const SafeBackButton(fallbackRoute: '/settings'),
         title: const Text(
           'Appearance',
           style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: -0.5),

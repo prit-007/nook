@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../../core/widgets/dock_safe_area.dart';
+import '../../core/widgets/safe_back_button.dart';
 import 'privacy_explainer_screen.dart';
 
 /// In-app privacy policy. Honest, no-cloud copy: every permission the app may
@@ -17,6 +18,7 @@ class SettingsPrivacyScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: scheme.surface,
       appBar: AppBar(
+        leading: const SafeBackButton(fallbackRoute: '/settings'),
         title: const Text(
           'Privacy Policy',
           style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: -0.5),

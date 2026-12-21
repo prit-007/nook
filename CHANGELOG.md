@@ -5,6 +5,17 @@ All notable changes to Nook are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.2] - 2026-12-20
+
+### Desktop, Landscape & Navigation
+- **Added `/archive` route:** Registered `/archive` inside `ShellRoute` and updated Settings to navigate via `context.push('/archive')` so Archive works from the 3-pane desktop sidebar and wide rail.
+- **Complete 3-pane desktop sidebar:** Added **Settings**, **Reminders**, **Nearby Sync**, and a **View Tags** header action to `DesktopNavigationSidebar` so every section is reachable from the 3-pane view.
+- **Wide / landscape / foldable `NavigationRail`:** Added quick-access **Nearby Sync**, **Archive**, and **Bin / Trash** buttons in `_WideShell` and aligned active tab highlighting across `/archive`, `/reminders`, `/tasks`, `/sync`, and `/trash`.
+- **Safe back navigation & desktop width constraints:** Added `SafeBackButton` (falls back to `context.go` when `canPop()` is false) and `DesktopConstrainedBody` across `/tasks`, `/locked`, `/home/search`, `/archive`, `/trash`, `/reminders`, `/sync/history`, `/tags/:id`, `/note/:id`, `/settings`, and all `/settings/*` sub-screens.
+
+### Android Build
+- **Split-ABI `versionCode` fix for Flutter 3.50+:** Migrated `android/app/build.gradle.kts` from `applicationVariants.configureEach` to `androidComponents.onVariants` so per-ABI APKs emit `231` / `232` / `233` (`base * 10 + offset`) instead of `10xxx`.
+
 ## [1.1.1] - 2026-12-20
 
 ### Editor & Checklist UX
@@ -1138,7 +1149,9 @@ Editor UX upgrades, shape assist, checklist polish, and the CI release pipeline.
 - CI: GitHub Actions release pipeline with `softprops/action-gh-release`,
   tag-triggered APK builds, and auto-generated release notes.
 
-[Unreleased]: https://github.com/prit-007/nook/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/prit-007/nook/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/prit-007/nook/compare/v1.1.1...v1.1.2
+[1.1.1]: https://github.com/prit-007/nook/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/prit-007/nook/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/prit-007/nook/compare/v0.9.7...v1.0.0
 [0.9.7]: https://github.com/prit-007/nook/compare/v0.9.6...v0.9.7

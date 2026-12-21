@@ -25,8 +25,14 @@ class AppShell extends StatelessWidget {
     if (location.startsWith('/home')) return 0;
     if (location.startsWith('/notebooks')) return 1;
     if (location.startsWith('/tags')) return 2;
-    if (location.startsWith('/settings')) return 3;
-    if (location.startsWith('/trash')) return 3;
+    if (location.startsWith('/settings') ||
+        location.startsWith('/trash') ||
+        location.startsWith('/archive') ||
+        location.startsWith('/reminders') ||
+        location.startsWith('/tasks') ||
+        location.startsWith('/sync')) {
+      return 3;
+    }
     return 0;
   }
 
@@ -452,17 +458,46 @@ class _WideShell extends StatelessWidget {
                             child: Align(
                               alignment: Alignment.bottomCenter,
                               child: Padding(
-                                padding: const EdgeInsets.only(bottom: 24),
-                                child: IconButton(
-                                  icon: const HugeIcon(
-                                    icon: HugeIcons.strokeRoundedDelete01,
-                                    size: 24,
-                                  ),
-                                  tooltip: 'Bin / Trash',
-                                  onPressed: () {
-                                    HapticFeedback.selectionClick();
-                                    context.push('/trash');
-                                  },
+                                padding: const EdgeInsets.only(bottom: 20),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    IconButton(
+                                      icon: const HugeIcon(
+                                        icon: HugeIcons.strokeRoundedWifi01,
+                                        size: 22,
+                                      ),
+                                      tooltip: 'Nearby Sync',
+                                      onPressed: () {
+                                        HapticFeedback.selectionClick();
+                                        context.push('/sync');
+                                      },
+                                    ),
+                                    const SizedBox(height: 4),
+                                    IconButton(
+                                      icon: const HugeIcon(
+                                        icon: HugeIcons.strokeRoundedArchive,
+                                        size: 22,
+                                      ),
+                                      tooltip: 'Archive',
+                                      onPressed: () {
+                                        HapticFeedback.selectionClick();
+                                        context.push('/archive');
+                                      },
+                                    ),
+                                    const SizedBox(height: 4),
+                                    IconButton(
+                                      icon: const HugeIcon(
+                                        icon: HugeIcons.strokeRoundedDelete01,
+                                        size: 22,
+                                      ),
+                                      tooltip: 'Bin / Trash',
+                                      onPressed: () {
+                                        HapticFeedback.selectionClick();
+                                        context.push('/trash');
+                                      },
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),

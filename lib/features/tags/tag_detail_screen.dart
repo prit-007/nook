@@ -12,6 +12,7 @@ import '../../core/widgets/masked_reveal.dart';
 import '../../core/widgets/masked_reveal_text.dart';
 import '../../core/widgets/dock_safe_area.dart';
 import '../../core/widgets/parallax_card.dart';
+import '../../core/widgets/safe_back_button.dart';
 import '../../data/database.dart';
 import '../../data/repositories/tag_repository.dart';
 import '../../data/tables/notes.dart';
@@ -107,14 +108,10 @@ class _TagDetailScreenState extends ConsumerState<TagDetailScreen> {
                   expandedHeight: 150.0,
                   backgroundColor: scheme.surface,
                   surfaceTintColor: Colors.transparent,
-                  leading: IconButton(
-                    icon: HugeIcon(
-                      icon: HugeIcons.strokeRoundedArrowLeft01,
-                      color: scheme.onSurface,
-                      size: 24,
-                    ),
+                  leading: SafeBackButton(
+                    fallbackRoute: '/tags',
+                    color: scheme.onSurface,
                     tooltip: 'Go back',
-                    onPressed: () => context.pop(),
                   ),
                   flexibleSpace: FlexibleSpaceBar(
                     titlePadding: const EdgeInsets.symmetric(

@@ -18,10 +18,11 @@ Features:
 - Reminders: scheduled local notifications with exact alarms, snooze/done actions, and reboot persistence.
 - Home-Screen Widgets & Quick Capture: pinned note, Quick Capture strip, Upcoming Reminders widget, and a floating capture card.
 - Organization: notebooks, tags, multi-tag filtering, cross-note tasks, backlinks, and fast full-text search.
+- Adaptive Layout: responsive phone, landscape, foldable, tablet, and 3-pane desktop views.
 - Theming: curated Material 3 seed palettes, per-note color overrides, and light/dark modes.
 - Security: SQLCipher AES-256 encryption at rest, keystore-backed keys, optional Vault Password + 24-word recovery key, biometric/PIN lock, per-note lock, and screenshot blocking.
 - Export & Backup: encrypted `.nookbackup` archives plus Markdown, HTML, PDF, and plain-text export.
-- Trash: soft-delete Bin with restore and 30-day auto-purge.
+- Archive & Trash: long-term Archive plus soft-delete Bin with restore and 30-day auto-purge.
 - Nearby Sync: direct libp2p device-to-device sync over your local Wi-Fi with QR pairing and conflict resolution.
 
 Your notes belong to you — not to a service.

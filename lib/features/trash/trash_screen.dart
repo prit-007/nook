@@ -11,6 +11,7 @@ import '../../core/providers/talker_provider.dart';
 import '../../core/providers/trash_retention_provider.dart';
 import '../../core/widgets/dock_safe_area.dart';
 import '../../core/widgets/masked_reveal_text.dart';
+import '../../core/widgets/safe_back_button.dart';
 import '../../data/repositories/attachment_repository.dart';
 import '../../data/repositories/note_repository.dart';
 import '../../data/repositories/notebook_repository.dart';
@@ -276,6 +277,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen>
     return Scaffold(
       backgroundColor: scheme.surface,
       appBar: AppBar(
+        leading: const SafeBackButton(fallbackRoute: '/home'),
         title: const MaskedRevealText(
           'Bin',
           style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: -0.5),
@@ -307,55 +309,58 @@ class _TrashScreenState extends ConsumerState<TrashScreen>
           ),
         ),
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: _RetentionBanner(retentionDays: retentionDays),
-          ),
-          Expanded(
-            child: _loading
-                ? Center(
-                    child: CircularProgressIndicator(color: scheme.primary))
-                : TabBarView(
-                    controller: _tabController,
-                    children: [
-                      _BinTab(
-                        items: _notes,
-                        retentionDays: retentionDays,
-                        onRestore: _restore,
-                        onDestroy: _permanentDelete,
-                        emptyTitle: 'No deleted notes',
-                        emptySubtitle: 'Deleted notes will appear here',
-                      ),
-                      _BinTab(
-                        items: _notebooks,
-                        retentionDays: retentionDays,
-                        onRestore: _restore,
-                        onDestroy: _permanentDelete,
-                        emptyTitle: 'No deleted notebooks',
-                        emptySubtitle: 'Deleted notebooks will appear here',
-                      ),
-                      _BinTab(
-                        items: _tags,
-                        retentionDays: retentionDays,
-                        onRestore: _restore,
-                        onDestroy: _permanentDelete,
-                        emptyTitle: 'No deleted tags',
-                        emptySubtitle: 'Deleted tags will appear here',
-                      ),
-                      _BinTab(
-                        items: _attachments,
-                        retentionDays: retentionDays,
-                        onRestore: _restore,
-                        onDestroy: _permanentDelete,
-                        emptyTitle: 'No deleted attachments',
-                        emptySubtitle: 'Deleted attachments will appear here',
-                      ),
-                    ],
-                  ),
-          ),
-        ],
+      body: DesktopConstrainedBody(
+        maxWidth: 880,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: _RetentionBanner(retentionDays: retentionDays),
+            ),
+            Expanded(
+              child: _loading
+                  ? Center(
+                      child: CircularProgressIndicator(color: scheme.primary))
+                  : TabBarView(
+                      controller: _tabController,
+                      children: [
+                        _BinTab(
+                          items: _notes,
+                          retentionDays: retentionDays,
+                          onRestore: _restore,
+                          onDestroy: _permanentDelete,
+                          emptyTitle: 'No deleted notes',
+                          emptySubtitle: 'Deleted notes will appear here',
+                        ),
+                        _BinTab(
+                          items: _notebooks,
+                          retentionDays: retentionDays,
+                          onRestore: _restore,
+                          onDestroy: _permanentDelete,
+                          emptyTitle: 'No deleted notebooks',
+                          emptySubtitle: 'Deleted notebooks will appear here',
+                        ),
+                        _BinTab(
+                          items: _tags,
+                          retentionDays: retentionDays,
+                          onRestore: _restore,
+                          onDestroy: _permanentDelete,
+                          emptyTitle: 'No deleted tags',
+                          emptySubtitle: 'Deleted tags will appear here',
+                        ),
+                        _BinTab(
+                          items: _attachments,
+                          retentionDays: retentionDays,
+                          onRestore: _restore,
+                          onDestroy: _permanentDelete,
+                          emptyTitle: 'No deleted attachments',
+                          emptySubtitle: 'Deleted attachments will appear here',
+                        ),
+                      ],
+                    ),
+            ),
+          ],
+        ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: _totalCount > 0

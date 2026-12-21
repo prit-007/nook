@@ -4,6 +4,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/providers/database_provider.dart';
+import '../../core/widgets/safe_back_button.dart';
 import '../../data/database.dart';
 import '../../data/repositories/note_repository.dart';
 import '../../data/repositories/sync_log_repository.dart';
@@ -27,6 +28,7 @@ class _SyncHistoryScreenState extends ConsumerState<SyncHistoryScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const SafeBackButton(fallbackRoute: '/sync'),
         title: const Text('Sync History'),
         actions: [
           IconButton(
@@ -64,68 +66,71 @@ class _SyncHistoryScreenState extends ConsumerState<SyncHistoryScreen> {
           ),
         ],
       ),
-      body: FutureBuilder<List<SyncLogData>>(
-        key: ValueKey(_refreshKey),
-        future: repo.getRecentLogs(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
+      body: DesktopConstrainedBody(
+        child: FutureBuilder<List<SyncLogData>>(
+          key: ValueKey(_refreshKey),
+          future: repo.getRecentLogs(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-          final logs = snapshot.data ?? [];
+            final logs = snapshot.data ?? [];
 
-          if (logs.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  HugeIcon(
-                    icon: HugeIcons.strokeRoundedTransactionHistory,
-                    size: 64,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurfaceVariant
-                        .withValues(alpha: 0.5),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'No sync history yet',
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                  ),
-                ],
-              ),
-            );
-          }
-
-          return ListView.builder(
-            itemCount: logs.length,
-            itemBuilder: (context, index) {
-              final log = logs[index];
-              return ListTile(
-                key: ValueKey('${log.timestamp}-${log.noteId}'),
-                leading: HugeIcon(
-                    icon: _actionIcon(log.action),
-                    size: 24,
-                    color: Theme.of(context).colorScheme.onSurface),
-                title: Text(_actionLabel(log.action)),
-                subtitle: FutureBuilder<String?>(
-                  future: _getNoteTitle(log.noteId),
-                  builder: (context, snapshot) {
-                    final title = snapshot.data;
-                    final display = title ?? log.noteId;
-                    return Text('${log.deviceName} - $display');
-                  },
-                ),
-                trailing: Text(
-                  DateFormat.yMMMd().add_jm().format(log.timestamp),
-                  style: Theme.of(context).textTheme.bodySmall,
+            if (logs.isEmpty) {
+              return Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    HugeIcon(
+                      icon: HugeIcons.strokeRoundedTransactionHistory,
+                      size: 64,
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurfaceVariant
+                          .withValues(alpha: 0.5),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'No sync history yet',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                    ),
+                  ],
                 ),
               );
-            },
-          );
-        },
+            }
+
+            return ListView.builder(
+              itemCount: logs.length,
+              itemBuilder: (context, index) {
+                final log = logs[index];
+                return ListTile(
+                  key: ValueKey('${log.timestamp}-${log.noteId}'),
+                  leading: HugeIcon(
+                      icon: _actionIcon(log.action),
+                      size: 24,
+                      color: Theme.of(context).colorScheme.onSurface),
+                  title: Text(_actionLabel(log.action)),
+                  subtitle: FutureBuilder<String?>(
+                    future: _getNoteTitle(log.noteId),
+                    builder: (context, snapshot) {
+                      final title = snapshot.data;
+                      final display = title ?? log.noteId;
+                      return Text('${log.deviceName} - $display');
+                    },
+                  ),
+                  trailing: Text(
+                    DateFormat.yMMMd().add_jm().format(log.timestamp),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }
