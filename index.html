@@ -3,15 +3,135 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nook — Your notes. Your device. Yours.</title>
-<meta name="description" content="Nook is a private, local-first, GPL-3.0 note-taking app. Encrypted at rest with SQLCipher, direct peer-to-peer Wi-Fi sync, home-screen widgets, doodles, voice memos, and reminders. No account, no cloud, no telemetry.">
+<title>Nook — Private Offline Notes App | Encrypted, No Cloud, F-Droid &amp; GPL-3.0</title>
+<meta name="description" content="Nook is a free, private, offline-first note-taking app for Android, iOS, Windows, macOS, and Linux. Encrypted on your device with SQLCipher, checklists, doodles, voice memos, reminders, widgets, and direct Wi-Fi sync. No account, no cloud, no tracking. Approved on F-Droid (com.devparadise.nook).">
+<meta name="keywords" content="private notes app, offline note taking app, encrypted notes, local-first notes, open source notes, F-Droid notes app, GPL-3.0, SQLCipher, peer to peer sync, libp2p, Google Keep alternative, Apple Notes alternative, Flutter notes app">
+<meta name="author" content="Developer's Paradise">
+<meta name="application-name" content="Nook">
+<meta name="apple-mobile-web-app-title" content="Nook">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://prit-007.github.io/nook/">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#F5F6F4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0D0C12" media="(prefers-color-scheme: dark)">
+<meta property="og:site_name" content="Nook">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://prit-007.github.io/nook/">
 <meta property="og:title" content="Nook — Your notes. Your device. Yours.">
-<meta property="og:description" content="A private, local-first, GPL-3.0 note-taking app. Now on F-Droid. No account, no cloud, no telemetry.">
+<meta property="og:description" content="Free, encrypted, offline-first notes with checklists, doodles, voice memos, reminders, widgets, and direct Wi-Fi sync. Now on F-Droid (com.devparadise.nook).">
 <meta property="og:image" content="https://raw.githubusercontent.com/prit-007/nook/main/assets/screenshots/01.png">
+<meta property="og:image:alt" content="Nook private local-first note-taking app overview">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Nook — Private Offline Notes (No Cloud, No Account)">
+<meta name="twitter:description" content="Encrypted on your device, free &amp; open source (GPL-3.0), direct Wi-Fi sync, and now approved on F-Droid.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/prit-007/nook/main/assets/screenshots/01.png">
+<meta name="twitter:image:alt" content="Nook private local-first note-taking app overview">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Nook",
+      "alternateName": "com.devparadise.nook",
+      "url": "https://prit-007.github.io/nook/",
+      "description": "A private, local-first, GPL-3.0 note-taking app encrypted at rest with SQLCipher. Features checklists, doodles, voice memos, reminders, home-screen widgets, and direct peer-to-peer Wi-Fi sync with no account, no cloud, and no telemetry.",
+      "applicationCategory": "ProductivityApplication",
+      "operatingSystem": "Android, iOS, Windows, macOS, Linux",
+      "softwareVersion": "1.1.2",
+      "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "downloadUrl": "https://github.com/prit-007/nook/releases/latest",
+      "installUrl": "https://f-droid.org/packages/com.devparadise.nook/",
+      "codeRepository": "https://github.com/prit-007/nook",
+      "screenshot": [
+        "https://raw.githubusercontent.com/prit-007/nook/main/assets/screenshots/01.png",
+        "https://raw.githubusercontent.com/prit-007/nook/main/assets/screenshots/04.png",
+        "https://raw.githubusercontent.com/prit-007/nook/main/assets/screenshots/05.png",
+        "https://raw.githubusercontent.com/prit-007/nook/main/assets/screenshots/07.png",
+        "https://raw.githubusercontent.com/prit-007/nook/main/assets/screenshots/09.png",
+        "https://raw.githubusercontent.com/prit-007/nook/main/assets/screenshots/10.png"
+      ],
+      "featureList": [
+        "Offline-first encrypted notes using SQLCipher AES-256",
+        "Checklists with drag-to-reorder and progress tracking",
+        "Freehand doodle canvas with shape recognition",
+        "Opt-in voice memos and offline dictation",
+        "Local reminders with exact alarms and Done/Snooze actions",
+        "Android home-screen widgets and floating Quick Capture",
+        "Direct peer-to-peer Wi-Fi sync via libp2p/UDX and Noise",
+        "Encrypted .nookbackup archives plus Markdown, HTML, PDF, and plain-text export",
+        "Vault password key wrapping with 24-word recovery mnemonic"
+      ],
+      "author": {
+        "@type": "Organization",
+        "name": "Developer's Paradise",
+        "url": "https://github.com/prit-007"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Do I need an account, email, or subscription to use Nook?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Nook has no sign-in screen, no subscription, no ads, and no cloud account. Open the app and start writing immediately — completely offline."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens if I switch phones or want a backup?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You can export an encrypted .nookbackup archive that saves all notes, checklists, doodles, attachments, tags, and reminders, or export readable Markdown, HTML, PDF, and plain text whenever you like."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I lock private notes behind my fingerprint or PIN?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Nook supports biometric and PIN app unlock, per-note locking, screenshot blocking (FLAG_SECURE), and an optional Vault Password with a 24-word recovery key."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does Nook encrypt notes on disk?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "All local data is stored in Drift backed by SQLCipher (AES-256). The database key stays in the platform keystore via flutter_secure_storage, and enabling a Vault Password wraps the DEK using PBKDF2-HMAC-SHA256 / Argon2id."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does device-to-device sync work without a server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Devices discover each other on local Wi-Fi via a private mDNS service (_syncnotenet._udp) or Wi-Fi Direct, pair over a Noise-encrypted libp2p/UDX stream with a short verification code, and exchange CBOR bundles checked with a 32-byte SHA-256 checksum."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Nook really open source and reproducibly built on F-Droid?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Nook is licensed under GPL-3.0, publishes a CycloneDX SBOM and licence audit, and builds reproducibly for F-Droid under package ID com.devparadise.nook with split-ABI verification."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 
 <script>
   window.NOOK_CONFIG = {
@@ -1121,6 +1241,171 @@
   }
 
   /* =====================================================================
+     AUDIENCE LENS — Plain English vs Under the Hood (Both audiences win)
+     ===================================================================== */
+  .lens-head {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+  .lens-head h2 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: clamp(2.1rem, 4vw, 3.1rem); line-height: 1.04; letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .lens-head p { color: var(--ink-soft); font-size: 1rem; max-width: 48ch; }
+  .lens-toggle {
+    position: relative; display: inline-flex; padding: 5px; border-radius: 999px;
+    background: var(--paper-deep); border: 1px solid var(--rule);
+    flex-shrink: 0;
+  }
+  .lens-btn {
+    position: relative; z-index: 1;
+    padding: 9px 18px; border-radius: 999px; border: none; background: transparent;
+    font-size: 0.88rem; font-weight: 600; color: var(--ink-soft); cursor: pointer;
+    transition: color var(--t-ui) ease;
+    white-space: nowrap;
+  }
+  .lens-btn[aria-selected="true"] { color: var(--paper); }
+  .lens-pill {
+    position: absolute; top: 5px; left: 5px; height: calc(100% - 10px);
+    border-radius: 999px; background: var(--ink);
+    pointer-events: none; z-index: 0;
+    transition: transform 320ms var(--ease-out), width 320ms var(--ease-out);
+  }
+  .lens-panel {
+    display: none;
+    animation: lensFade 320ms var(--ease-out) forwards;
+  }
+  .lens-panel.active { display: block; }
+  @keyframes lensFade {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .everyday-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+  }
+  @media (max-width: 960px) { .everyday-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .everyday-grid { grid-template-columns: 1fr; } }
+  .everyday-card {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius);
+    padding: 24px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .everyday-card strong { font-size: 1.04rem; font-weight: 700; letter-spacing: -0.01em; }
+  .everyday-card span { font-size: 0.92rem; color: var(--ink-soft); line-height: 1.55; }
+  .everyday-tag {
+    display: inline-block; align-self: flex-start;
+    font-size: 0.74rem; font-weight: 700; color: var(--forest);
+    background: var(--forest-soft); padding: 3px 10px; border-radius: 999px;
+    margin-bottom: 4px;
+  }
+  .dev-grid {
+    display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; align-items: stretch;
+  }
+  @media (max-width: 920px) { .dev-grid { grid-template-columns: 1fr; } }
+  .spec-table-card {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius);
+    padding: 22px 24px;
+  }
+  .spec-row {
+    display: grid; grid-template-columns: 132px 1fr; gap: 12px;
+    padding: 11px 0; border-top: 1px solid var(--rule); font-size: 0.88rem;
+  }
+  .spec-row:first-child { border-top: none; padding-top: 0; }
+  .spec-row:last-child { padding-bottom: 0; }
+  @media (max-width: 480px) { .spec-row { grid-template-columns: 1fr; gap: 2px; } }
+  .spec-key { font-family: var(--mono); font-size: 0.78rem; color: var(--ink-faint); font-weight: 500; }
+  .spec-val { color: var(--ink); font-weight: 500; }
+  .spec-val code {
+    font-family: var(--mono); font-size: 0.78rem;
+    background: var(--paper-deep); padding: 1px 6px; border-radius: 5px;
+  }
+  .term-card {
+    background: var(--app-bg); color: var(--app-ink);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .term-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 16px; border-bottom: 1px solid var(--app-line);
+    font-family: var(--mono); font-size: 0.76rem; color: var(--app-muted);
+  }
+  .term-dots { display: inline-flex; align-items: center; gap: 6px; }
+  .term-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.18); display: block; }
+  .copy-btn {
+    padding: 5px 11px; border-radius: 8px;
+    background: rgba(255, 255, 255, 0.10); border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--app-ink); font-family: var(--sans); font-size: 0.76rem; font-weight: 600;
+    cursor: pointer; transition: background var(--t-micro) ease, border-color var(--t-micro) ease;
+  }
+  .copy-btn:hover { background: rgba(255, 255, 255, 0.18); }
+  .copy-btn.copied { background: rgba(126, 226, 168, 0.18); border-color: rgba(126, 226, 168, 0.5); color: #7EE2A8; }
+  .term-code {
+    margin: 0; padding: 18px 20px; overflow-x: auto; flex: 1;
+    font-family: var(--mono); font-size: 0.8rem; line-height: 1.72; color: #EAE4FA;
+  }
+  .term-code .c-dim { color: #8C84A6; }
+  .term-code .c-cmd { color: #FFC83B; }
+  .term-foot {
+    padding: 10px 16px; border-top: 1px solid var(--app-line);
+    display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.78rem; color: var(--app-muted);
+  }
+  .term-foot a { color: var(--app-accent); font-weight: 600; }
+
+  /* Subtle technical receipt line inside feature cards */
+  .feat-receipt {
+    margin-top: auto; padding-top: 8px;
+    font-family: var(--mono); font-size: 0.74rem; color: var(--ink-faint);
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .feat-receipt span {
+    background: var(--paper-deep); border: 1px solid var(--rule);
+    padding: 3px 9px; border-radius: 999px;
+  }
+
+  /* =====================================================================
+     FAQ — Everyday & technical answers (mirrored in FAQPage JSON-LD)
+     ===================================================================== */
+  .faq-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 860px) { .faq-grid { grid-template-columns: 1fr; } }
+  .faq-col-title {
+    font-size: 0.88rem; font-weight: 700; color: var(--ink-soft);
+    margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .faq-col-title i { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); display: inline-block; }
+  .faq-col-title.tech i { background: var(--iris); }
+  .faq-list { display: flex; flex-direction: column; gap: 10px; }
+  details.faq-item {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-sm);
+    padding: 0; overflow: hidden;
+    transition: border-color var(--t-micro) ease;
+  }
+  details.faq-item[open] { border-color: var(--rule-strong); }
+  details.faq-item summary {
+    list-style: none; cursor: pointer;
+    padding: 17px 20px; font-weight: 600; font-size: 0.96rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  details.faq-item summary::-webkit-details-marker { display: none; }
+  details.faq-item summary::after {
+    content: '+'; font-family: var(--mono); font-size: 1.15rem; font-weight: 400;
+    color: var(--ink-faint); transition: transform var(--t-ui) var(--ease-out);
+  }
+  details.faq-item[open] summary::after { transform: rotate(45deg); color: var(--iris); }
+  details.faq-item .faq-body {
+    padding: 0 20px 18px; font-size: 0.92rem; color: var(--ink-soft); line-height: 1.64;
+  }
+  details.faq-item .faq-body code {
+    font-family: var(--mono); font-size: 0.78rem; color: var(--ink);
+    background: var(--paper-deep); padding: 1px 6px; border-radius: 5px;
+  }
+
+  /* =====================================================================
      DOWNLOADS HUB — F-Droid Approved + Live GitHub Releases
      ===================================================================== */
   .fdroid-hero-card {
@@ -1327,7 +1612,8 @@
     <div class="nav-links" id="nav-links">
       <a href="#showcase">Showcase</a>
       <a href="#features">Features</a>
-      <a href="#sync">Nearby Sync</a>
+      <a href="#sync">Sync</a>
+      <a href="#faq">FAQ</a>
       <a href="#downloads">Downloads</a>
     </div>
 
@@ -1378,8 +1664,8 @@
         </h1>
 
         <p class="hero-lead">
-          Nook is an encrypted, local-first workspace for notes, checklists, doodles, voice memos, and reminders.
-          <strong>No account. No cloud. No telemetry.</strong> When you want your notes on another device, beam them directly over your own Wi-Fi.
+          Your private notebook for thoughts, checklists, sketches, voice notes, and reminders — right on your phone and laptop.
+          <strong>No sign-up. No cloud. No monthly fee.</strong> Open-source, encrypted on your device, and synced directly over your Wi&#8209;Fi.
         </p>
 
         <div class="hero-actions">
@@ -1413,14 +1699,14 @@
           <span class="float-icon iris">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
           </span>
-          <span>SQLCipher AES-256<span class="chip-sub">Vault password wrapped</span></span>
+          <span>Private by default<span class="chip-sub">Locked &amp; encrypted on-device</span></span>
         </div>
 
         <div class="float-chip float-chip-bot">
           <span class="float-icon gold">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
           </span>
-          <span>libp2p over LAN<span class="chip-sub">Noise encrypted, zero relay</span></span>
+          <span>No cloud needed<span class="chip-sub">Direct Wi-Fi between your devices</span></span>
         </div>
 
         <div class="desk-tilt" id="desk-tilt">
@@ -1548,15 +1834,114 @@
       <div class="pillar-list">
         <div class="pillar rv rv-d1">
           <h3>Your notes</h3>
-          <p>Block-based editor, drag-to-reorder checklists, freehand doodles, voice memos, reminders, backlinks, and FTS5 search — never locked behind a proprietary format.</p>
+          <p>Formatted writing, drag-to-reorder checklists, freehand doodles, voice memos, reminders, and instant search — never trapped in a closed app.</p>
         </div>
         <div class="pillar rv rv-d2">
           <h3>Your device</h3>
-          <p>SQLCipher AES-256 storage, biometric or PIN app lock, per-note locking, screenshot blocking, and an optional 24-word recovery key.</p>
+          <p>Encrypted right on your phone or laptop, protected by fingerprint or PIN lock, per-note locking, and an optional recovery key.</p>
         </div>
         <div class="pillar rv rv-d3">
           <h3>Yours</h3>
-          <p>Free software built in the open, verified reproducibly on F-Droid, and portable any time via encrypted <code>.nookbackup</code>, Markdown, HTML, PDF, or plain text.</p>
+          <p>Free forever under GPL-3.0, verified reproducibly on F-Droid, and exportable any time as encrypted backups, Markdown, HTML, PDF, or plain text.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================
+       AUDIENCE LENS — Plain English for humans / Specs & CLI for devs
+       ================================================================= -->
+  <section class="band" id="for-everyone" style="padding-top:0;">
+    <div class="wrap">
+      <div class="lens-head rv">
+        <div>
+          <h2>Built for humans. Verifiable by engineers.</h2>
+          <p>Flip the switch depending on what you care about — comfort or cryptography.</p>
+        </div>
+        <div class="lens-toggle" id="lens-toggle" role="tablist" aria-label="Choose explanation level">
+          <div class="lens-pill" id="lens-pill" aria-hidden="true"></div>
+          <button type="button" class="lens-btn" role="tab" id="lens-tab-plain" aria-selected="true" aria-controls="lens-plain" data-lens="plain">Plain English</button>
+          <button type="button" class="lens-btn" role="tab" id="lens-tab-dev" aria-selected="false" aria-controls="lens-dev" data-lens="dev">Under the hood</button>
+        </div>
+      </div>
+
+      <!-- Everyday audience view -->
+      <div class="lens-panel active" id="lens-plain" role="tabpanel" aria-labelledby="lens-tab-plain">
+        <div class="everyday-grid">
+          <div class="everyday-card">
+            <span class="everyday-tag">Simple start</span>
+            <strong>Open &amp; write in seconds</strong>
+            <span>No email sign-up, no password wall on day one, no upsell pop-ups. It behaves like a real paper notebook.</span>
+          </div>
+          <div class="everyday-card">
+            <span class="everyday-tag">Works anywhere</span>
+            <strong>Offline on planes &amp; subways</strong>
+            <span>Every note, search, sketch, and reminder works with zero signal. Nothing breaks when Wi-Fi drops.</span>
+          </div>
+          <div class="everyday-card">
+            <span class="everyday-tag">Actually private</span>
+            <strong>No one reads your diary</strong>
+            <span>Your thoughts aren't scanned for ads or stored on someone else's computer. Lock sensitive notes with your fingerprint.</span>
+          </div>
+          <div class="everyday-card">
+            <span class="everyday-tag">No lock-in</span>
+            <strong>Easy backups &amp; exports</strong>
+            <span>Save everything as a PDF, Markdown file, or one encrypted backup file you control and keep wherever you want.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Programmer / security reviewer view -->
+      <div class="lens-panel" id="lens-dev" role="tabpanel" aria-labelledby="lens-tab-dev">
+        <div class="dev-grid">
+          <div class="spec-table-card">
+            <div class="spec-row">
+              <span class="spec-key">stack</span>
+              <span class="spec-val">Flutter <code>3.50.2</code> / Dart <code>3.14.2</code>, Riverpod, go_router, AppFlowy Editor</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">storage</span>
+              <span class="spec-val">Drift (schema v13) + SQLCipher 4 (<code>AES-256</code>) + FTS5 full-text index</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">key mgmt</span>
+              <span class="spec-val">Platform keystore via <code>flutter_secure_storage</code>; optional Vault DEK wrap (PBKDF2 / Argon2id) + 24-word BIP-39 recovery</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">sync wire</span>
+              <span class="spec-val"><code>libp2p</code> over UDX, Noise encryption, Yamux mux, mDNS <code>_syncnotenet._udp</code> + Wi-Fi Direct, CBOR + 32B SHA-256</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">trust / FOSS</span>
+              <span class="spec-val">GPL-3.0, reproducible F-Droid builds (<code>com.devparadise.nook</code>), CycloneDX SBOM, 0 tracking deps</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">tests</span>
+              <span class="spec-val">1,928+ unit, widget, golden, migration &amp; loopback UDX tests (CI skips <code>network</code> tag)</span>
+            </div>
+          </div>
+
+          <div class="term-card">
+            <div class="term-head">
+              <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>build from source</span>
+              <button type="button" class="copy-btn" id="copy-cli">Copy</button>
+            </div>
+            <pre class="term-code" id="cli-commands"><span class="c-cmd">git clone</span> https://github.com/prit-007/nook.git &amp;&amp; <span class="c-cmd">cd</span> nook
+<span class="c-cmd">flutter pub get</span>
+<span class="c-dim"># Apply upstream compatibility patches</span>
+<span class="c-cmd">dart run</span> tool/patch_appflowy_editor.dart
+<span class="c-cmd">dart run</span> tool/patch_talker_flutter.dart
+<span class="c-cmd">dart run</span> tool/patch_sqlite3_android_log.dart
+<span class="c-cmd">dart run</span> tool/patch_mdns_dart.dart
+<span class="c-cmd">dart run</span> build_runner build
+<span class="c-cmd">flutter test</span> -x network</pre>
+            <div class="term-foot">
+              <a href="https://github.com/prit-007/nook/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">Architecture docs</a>
+              <a href="https://github.com/prit-007/nook/blob/main/docs/THREAT-MODEL.md" target="_blank" rel="noopener noreferrer">Threat model</a>
+              <a href="https://github.com/prit-007/nook/blob/main/docs/SYNC-LIBP2P-TRANSPORT.md" target="_blank" rel="noopener noreferrer">Sync protocol</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1693,7 +2078,8 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
           </div>
           <h3>Rich editor &amp; checklists</h3>
-          <p>Block-based editing with headings, quotes, images, and cover art. Checklists support whole-tile long-press drag reordering and live progress tracking.</p>
+          <p>Write cleanly with headings, quotes, images, and cover art. Hold any checklist row to drag it into a new order with live progress tracking.</p>
+          <div class="feat-receipt"><span>AppFlowy blocks</span><span>Reorderable</span></div>
         </article>
 
         <article class="feat-card feat-third rv rv-d1">
@@ -1701,7 +2087,8 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19a7 7 0 0 0 7-7c0-4-3-7-7-7a7 7 0 0 0-7 7"/><path d="M5 12v3a4 4 0 0 0 4 4h3"/><path d="m15 9-3 3"/></svg>
           </div>
           <h3>Doodles &amp; voice memos</h3>
-          <p>Freehand ink canvas with shape recognition and dot-grid texture. Opt-in voice memos record locally with a live waveform and offline dictation support.</p>
+          <p>Sketch freely on a dot-grid canvas that tidies rough shapes. Record quick voice notes locally with a live waveform and optional offline dictation.</p>
+          <div class="feat-receipt"><span>SVG export</span><span>Opt-in mic</span></div>
         </article>
 
         <article class="feat-card feat-third rv rv-d2">
@@ -1709,7 +2096,8 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
           </div>
           <h3>Reminders &amp; exact alarms</h3>
-          <p>Schedule local notifications with Done and Snooze 15m actions that survive reboots — no push server or background cloud polling needed.</p>
+          <p>Tap Done or Snooze 15m straight from your notification shade. Reminders survive phone restarts with zero cloud push servers.</p>
+          <div class="feat-receipt"><span>exactAllowWhileIdle</span><span>Reboot-safe</span></div>
         </article>
 
         <!-- Bottom row: 2 halves -->
@@ -1717,16 +2105,18 @@
           <div class="feat-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="8" y1="4" x2="8" y2="20"/><line x1="14" y1="4" x2="14" y2="20"/></svg>
           </div>
-          <h3>Adaptive 3-pane desktop &amp; foldable shell</h3>
-          <p>Layouts respond naturally to window width — bottom navigation on phones, wide rail on foldables and landscape tablets, and a full 3-pane sidebar + command palette (Ctrl/Cmd+K) on desktop.</p>
+          <h3>Comfortable on phones, foldables &amp; desktop</h3>
+          <p>Bottom tabs on your phone, a clean side rail on tablets and foldables, and a spacious 3-pane desktop layout with fast keyboard shortcuts.</p>
+          <div class="feat-receipt"><span>Responsive M3</span><span>Ctrl/Cmd+K palette</span><span>/ search</span></div>
         </article>
 
         <article class="feat-card feat-half rv rv-d1">
           <div class="feat-icon gold">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           </div>
-          <h3>Backlinks, version history &amp; full exports</h3>
-          <p>Link notes with <code>nook://note/</code>, browse 10-minute autosave revisions, archive long-term notes, and export encrypted <code>.nookbackup</code> archives, Markdown, HTML, PDF, or plain text any time.</p>
+          <h3>Connected notes, history &amp; open exports</h3>
+          <p>Link related notes together, roll back older versions from automatic snapshots, and export readable files or encrypted backups whenever you want.</p>
+          <div class="feat-receipt"><span>nook://note/</span><span>.nookbackup</span><span>MD / HTML / PDF</span></div>
         </article>
       </div>
     </div>
@@ -1748,22 +2138,22 @@
             <button type="button" class="sync-step-btn" data-step="1" aria-pressed="true">
               <span class="step-num">01</span>
               <div>
-                <h3>Discover on local Wi-Fi</h3>
-                <p>Devices announce over a private mDNS service (<code>_syncnotenet._udp</code>) — or pair via manual address and Android Wi-Fi Direct.</p>
+                <h3>Find your other device</h3>
+                <p>Open Nook on both devices connected to the same Wi-Fi — they spot each other automatically via <code>_syncnotenet._udp</code> or Wi-Fi Direct.</p>
               </div>
             </button>
             <button type="button" class="sync-step-btn" data-step="2" aria-pressed="false">
               <span class="step-num">02</span>
               <div>
-                <h3>Verify a short pairing code</h3>
-                <p>Noise-encrypted libp2p over UDX establishes a channel and binds a pairing code to both device keys so nothing is accepted blindly.</p>
+                <h3>Check a short code</h3>
+                <p>Confirm the matching pairing code on both screens. An encrypted Noise + UDX tunnel opens directly between them.</p>
               </div>
             </button>
             <button type="button" class="sync-step-btn" data-step="3" aria-pressed="false">
               <span class="step-num">03</span>
               <div>
-                <h3>Transfer &amp; verify SHA-256</h3>
-                <p>CBOR bundles stream byte-for-byte with a 32-byte checksum verified before decoding. Genuine conflicts ask you to pick or keep both.</p>
+                <h3>Notes move straight over</h3>
+                <p>Your CBOR bundle streams device-to-device with a 32-byte SHA-256 check. If both copies changed, Nook asks before overwriting.</p>
               </div>
             </button>
           </div>
@@ -1800,6 +2190,56 @@
               <span id="sync-status-text"><strong>Step 1:</strong> Listening for _syncnotenet._udp beacons on LAN…</span>
               <span id="sync-proto-tag">mDNS + Wi-Fi Direct</span>
             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================
+       FAQ — Everyday & technical answers (mirrored in FAQPage JSON-LD)
+       ================================================================= -->
+  <section class="band" id="faq" style="padding-bottom:0;">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <h2>Questions, answered plainly</h2>
+        <p>Quick answers whether you just want a calm notes app or you're reading the source before installing.</p>
+      </div>
+
+      <div class="faq-grid rv">
+        <div>
+          <div class="faq-col-title"><i></i>Everyday questions</div>
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>Do I need an account, email, or subscription?</summary>
+              <div class="faq-body">No. There is no sign-in screen, no subscription, no ads, and no cloud account. Open Nook and start writing immediately — completely offline.</div>
+            </details>
+            <details class="faq-item">
+              <summary>What happens if I switch phones or want a backup?</summary>
+              <div class="faq-body">Export an encrypted <code>.nookbackup</code> archive that preserves notes, checklists, doodles, attachments, tags, and reminders — or save readable Markdown, HTML, PDF, and plain text whenever you like.</div>
+            </details>
+            <details class="faq-item">
+              <summary>Can I lock private notes behind my fingerprint or PIN?</summary>
+              <div class="faq-body">Yes. Lock the whole app or individual notes behind biometrics or a PIN, block screenshots with <code>FLAG_SECURE</code>, and optionally set a Vault Password backed by a 24-word recovery key.</div>
+            </details>
+          </div>
+        </div>
+
+        <div>
+          <div class="faq-col-title tech"><i></i>Technical &amp; open-source</div>
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>How is the database encrypted at rest?</summary>
+              <div class="faq-body">Drift sits on SQLCipher (AES-256). The database encryption key lives in your platform keystore via <code>flutter_secure_storage</code>, and enabling a Vault Password wraps the DEK with PBKDF2-HMAC-SHA256 / Argon2id.</div>
+            </details>
+            <details class="faq-item">
+              <summary>How does LAN sync work without a relay server?</summary>
+              <div class="faq-body">Devices find each other over local mDNS (<code>_syncnotenet._udp</code>) or Android Wi-Fi Direct, pair over a Noise-encrypted <code>libp2p</code> / UDX channel, and stream CBOR bundles with a 32-byte SHA-256 checksum verified before decoding.</div>
+            </details>
+            <details class="faq-item">
+              <summary>Is it really GPL-3.0 and reproducibly built on F-Droid?</summary>
+              <div class="faq-body">Yes. Every line of source is GPL-3.0 with a CycloneDX SBOM and licence audit. F-Droid builds package <code>com.devparadise.nook</code> from source with upstream signature verification across all ABIs.</div>
+            </details>
           </div>
         </div>
       </div>
@@ -2144,6 +2584,64 @@
     rvs.forEach(function (el) { io.observe(el); });
   } else {
     rvs.forEach(function (el) { el.classList.add("in"); });
+  }
+
+  /* ---- Dual-Audience Lens switcher (Plain English / Under the hood) ---- */
+  var lensBar = document.getElementById("lens-toggle");
+  var lensBtns = lensBar ? lensBar.querySelectorAll(".lens-btn") : [];
+  var lensPill = document.getElementById("lens-pill");
+  function moveLensPill(btn) {
+    if (!lensPill || !btn) return;
+    var rBar = lensBar.getBoundingClientRect();
+    var rBtn = btn.getBoundingClientRect();
+    lensPill.style.width = rBtn.width + "px";
+    lensPill.style.transform = "translateX(" + (rBtn.left - rBar.left - 5) + "px)";
+  }
+  function setLens(mode, activeBtn) {
+    lensBtns.forEach(function (b) { b.setAttribute("aria-selected", b === activeBtn ? "true" : "false"); });
+    document.getElementById("lens-plain").classList.toggle("active", mode === "plain");
+    document.getElementById("lens-dev").classList.toggle("active", mode === "dev");
+    moveLensPill(activeBtn);
+  }
+  lensBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () { setLens(btn.dataset.lens, btn); });
+  });
+  window.addEventListener("resize", function () {
+    if (lensBar) moveLensPill(lensBar.querySelector('.lens-btn[aria-selected="true"]'));
+  }, { passive: true });
+  requestAnimationFrame(function () {
+    var initLens = params.get("lens") === "dev" ? document.getElementById("lens-tab-dev") : document.getElementById("lens-tab-plain");
+    if (initLens) setLens(initLens.dataset.lens, initLens);
+  });
+
+  /* ---- One-click copy for build-from-source commands ---- */
+  var copyBtn = document.getElementById("copy-cli");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", function () {
+      var text = [
+        "git clone https://github.com/prit-007/nook.git && cd nook",
+        "flutter pub get",
+        "dart run tool/patch_appflowy_editor.dart",
+        "dart run tool/patch_talker_flutter.dart",
+        "dart run tool/patch_sqlite3_android_log.dart",
+        "dart run tool/patch_mdns_dart.dart",
+        "dart run build_runner build",
+        "flutter test -x network"
+      ].join("\n");
+      var done = function () {
+        copyBtn.textContent = "Copied!";
+        copyBtn.classList.add("copied");
+        setTimeout(function () {
+          copyBtn.textContent = "Copy";
+          copyBtn.classList.remove("copied");
+        }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(done);
+      } else {
+        done();
+      }
+    });
   }
 
   /* ---- Sliding indicator tabs on Screenshot Deck ---- */

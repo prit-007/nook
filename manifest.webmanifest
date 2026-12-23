@@ -1,0 +1,16 @@
+{
+  "name": "Nook — Private Local-First Notes",
+  "short_name": "Nook",
+  "description": "Private, encrypted, offline-first note-taking app with checklists, doodles, voice memos, reminders, and direct Wi-Fi sync. GPL-3.0 and on F-Droid.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F5F6F4",
+  "theme_color": "#6338E8",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/prit-007/nook/main/assets/icons/favicon_full.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    }
+  ]
+}
