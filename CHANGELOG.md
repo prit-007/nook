@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Bug Fixes
 - **Smooth doodle canvas pinch-to-zoom (#106):** Fixed exponential scale compounding per move event and `localPosition` feedback oscillation inside `Transform.scale` by tracking multi-touch focal/distance deltas in unscaled global coordinates and applying cumulative pinch ratios linearly against the gesture's starting `_pinchBaseScale`.
+- **Editor keyboard inset scrolling (#108):** Added dynamic mobile editor footer padding (`viewInsetsBottom + 80`) and automatic cursor visibility scrolling when the soft keyboard opens, plus `resizeToAvoidBottomInset: true` for checklists.
+- **Mobile selection Cut/Copy/Paste/Select all popup (#109):** Wrapped the mobile editor in `MobileFloatingToolbar` with `AdaptiveTextSelectionToolbar.buttonItems` wired to `cutCommand`, `copyCommand`, `pasteCommand`, and `selectAllCommand`.
 
 ## [1.1.2] - 2026-12-20
 

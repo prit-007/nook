@@ -158,6 +158,7 @@ class EditorBody extends StatefulWidget {
 
 class _EditorBodyState extends State<EditorBody> {
   late EditorScrollController _editorScrollController;
+  double _lastViewInsetsBottom = 0;
 
   @override
   void initState() {
@@ -166,6 +167,51 @@ class _EditorBodyState extends State<EditorBody> {
       editorState: widget.editorState,
       shrinkWrap: false,
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final viewInsetsBottom = MediaQuery.viewInsetsOf(context).bottom;
+    if (viewInsetsBottom > _lastViewInsetsBottom &&
+        widget.editorState.selection != null &&
+        widget.note?.type != NoteType.checklist) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final editorBox = widget.editorState.renderBox;
+        if (editorBox == null || !editorBox.hasSize) return;
+        final rects = widget.editorState.selectionRects();
+        if (rects.isEmpty) return;
+        final isMobile = defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS;
+        final toolbarAllowance = isMobile ? 54.0 : 0.0;
+        final visibleBottom =
+            editorBox.localToGlobal(Offset(0, editorBox.size.height)).dy -
+                viewInsetsBottom -
+                toolbarAllowance;
+        final targetBottom = rects.last.bottom + 24;
+        final delta = targetBottom - visibleBottom;
+        if (delta > 0) {
+          final pos = widget.editorState.scrollableState?.position;
+          if (pos != null && pos.hasPixels) {
+            pos.jumpTo(
+              (pos.pixels + delta).clamp(
+                pos.minScrollExtent,
+                pos.maxScrollExtent,
+              ),
+            );
+          } else {
+            unawaited(
+              _editorScrollController.scrollOffsetController.animateScroll(
+                offset: delta,
+                duration: const Duration(milliseconds: 120),
+              ),
+            );
+          }
+        }
+      });
+    }
+    _lastViewInsetsBottom = viewInsetsBottom;
   }
 
   @override
@@ -213,10 +259,12 @@ class _EditorBodyState extends State<EditorBody> {
   Widget _buildDocumentEditor(BuildContext context) {
     final isMobile = defaultTargetPlatform == TargetPlatform.android ||
         defaultTargetPlatform == TargetPlatform.iOS;
+    final viewInsetsBottom = MediaQuery.viewInsetsOf(context).bottom;
 
     final editor = AppFlowyEditor(
       editorState: widget.editorState,
       editorScrollController: _editorScrollController,
+      footer: isMobile ? SizedBox(height: viewInsetsBottom + 80) : null,
       editorStyle: isMobile
           ? EditorStyle.mobile(
               cursorColor: widget.noteScheme.primary,
@@ -303,6 +351,53 @@ class _EditorBodyState extends State<EditorBody> {
             )
           : editorWithWikiAutocomplete;
 
+      final childWithSelectionMenu = MobileFloatingToolbar(
+        editorState: widget.editorState,
+        editorScrollController: _editorScrollController,
+        floatingToolbarHeight: 48,
+        toolbarBuilder: (context, anchor, closeToolbar) {
+          final selection = widget.editorState.selection;
+          final hasSelection = selection != null && !selection.isCollapsed;
+          final buttonItems = <ContextMenuButtonItem>[
+            if (hasSelection && !widget.readOnly)
+              ContextMenuButtonItem(
+                type: ContextMenuButtonType.cut,
+                onPressed: () {
+                  cutCommand.execute(widget.editorState);
+                  closeToolbar();
+                },
+              ),
+            if (hasSelection)
+              ContextMenuButtonItem(
+                type: ContextMenuButtonType.copy,
+                onPressed: () {
+                  copyCommand.execute(widget.editorState);
+                  closeToolbar();
+                },
+              ),
+            if (!widget.readOnly)
+              ContextMenuButtonItem(
+                type: ContextMenuButtonType.paste,
+                onPressed: () {
+                  pasteCommand.execute(widget.editorState);
+                  closeToolbar();
+                },
+              ),
+            ContextMenuButtonItem(
+              type: ContextMenuButtonType.selectAll,
+              onPressed: () {
+                selectAllCommand.execute(widget.editorState);
+              },
+            ),
+          ];
+          return AdaptiveTextSelectionToolbar.buttonItems(
+            anchors: TextSelectionToolbarAnchors(primaryAnchor: anchor),
+            buttonItems: buttonItems,
+          );
+        },
+        child: childWidget,
+      );
+
       return MobileToolbarV2(
         editorState: widget.editorState,
         toolbarHeight: 54,
@@ -326,7 +421,7 @@ class _EditorBodyState extends State<EditorBody> {
           onInsertNoteLink: widget.onInsertNoteLink,
           onDictateVoice: widget.onDictateVoice,
         ),
-        child: childWidget,
+        child: childWithSelectionMenu,
       );
     }
 
