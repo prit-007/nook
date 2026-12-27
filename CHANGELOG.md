@@ -5,6 +5,13 @@ All notable changes to Nook are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.3] - 2026-12-27
+
+### Bug Fixes
+- **Smooth doodle canvas pinch-to-zoom (#106):** Fixed exponential scale compounding per move event and `localPosition` feedback oscillation inside `Transform.scale` by tracking multi-touch focal/distance deltas in unscaled global coordinates and applying cumulative pinch ratios linearly against the gesture's starting `_pinchBaseScale`.
+- **Editor keyboard inset scrolling (#108):** Added dynamic mobile editor footer padding (`viewInsetsBottom + 80`) and automatic cursor visibility scrolling when the soft keyboard opens, plus `resizeToAvoidBottomInset: true` for checklists.
+- **Mobile selection Cut/Copy/Paste/Select all popup (#109):** Wrapped the mobile editor in `MobileFloatingToolbar` with `AdaptiveTextSelectionToolbar.buttonItems` wired to `cutCommand`, `copyCommand`, `pasteCommand`, and `selectAllCommand`.
+
 ## [1.1.2] - 2026-12-20
 
 ### Desktop, Landscape & Navigation
@@ -1149,7 +1156,8 @@ Editor UX upgrades, shape assist, checklist polish, and the CI release pipeline.
 - CI: GitHub Actions release pipeline with `softprops/action-gh-release`,
   tag-triggered APK builds, and auto-generated release notes.
 
-[Unreleased]: https://github.com/prit-007/nook/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/prit-007/nook/compare/v1.1.3...HEAD
+[1.1.3]: https://github.com/prit-007/nook/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/prit-007/nook/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/prit-007/nook/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/prit-007/nook/compare/v1.0.0...v1.1.0

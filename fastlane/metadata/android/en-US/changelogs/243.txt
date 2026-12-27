@@ -1,0 +1,5 @@
+Nook 1.1.3 — Editor & Canvas Fixes
+
+- Fixed doodle canvas pinch-to-zoom sensitivity and deadzone (#106).
+- Fixed soft keyboard covering bottom lines in notes and checklists (#108).
+- Restored mobile Cut, Copy, Paste, and Select all selection popup (#109).

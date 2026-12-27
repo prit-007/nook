@@ -1,4 +1,4 @@
-# Nook 1.1.2 Release Checklist
+# Nook 1.1.3 Release Checklist
 
 1. **Code Generation & Patches**
    - `flutter pub get`

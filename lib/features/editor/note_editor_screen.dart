@@ -1037,6 +1037,8 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
           )
         : const SizedBox.shrink();
 
+    final isChecklist = _note?.type == NoteType.checklist;
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -1050,7 +1052,10 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
             colorScheme: noteScheme,
             textTheme: dynamicTextTheme,
             child: Scaffold(
-              resizeToAvoidBottomInset: false,
+              // Mobile rich-note editor relies on MobileToolbarV2 to reserve
+              // keyboard height; checklists have no MobileToolbarV2 so they
+              // need Scaffold to resize above the soft keyboard.
+              resizeToAvoidBottomInset: isChecklist,
               backgroundColor: noteScheme.surfaceContainerLowest,
               body: Stack(
                 children: [
@@ -1063,7 +1068,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                               : (isKeyboardVisible
                                   ? topPadding + 16
                                   : topPadding + 90),
-                          bottom: keyboardHeight + 120,
+                          bottom: isChecklist || isKeyboardVisible ? 0 : 120,
                         ),
                         sliver: SliverFillRemaining(
                           hasScrollBody: true,
