@@ -64,6 +64,10 @@ class _DoodleCanvasScreenState extends ConsumerState<DoodleCanvasScreen> {
   /// Viewport pinch-zoom scale, clamped to [0.5, 3.0].
   double _viewportScale = 1.0;
 
+  /// Scale captured when a pinch gesture starts so cumulative pinch ratios
+  /// apply linearly rather than compounding per move event.
+  double _pinchBaseScale = 1.0;
+
   @override
   void initState() {
     super.initState();
@@ -447,13 +451,14 @@ class _DoodleCanvasScreenState extends ConsumerState<DoodleCanvasScreen> {
                                     noteScheme: noteScheme,
                                     policy: DoodleInputPolicy(),
                                     onTwoFingerPan: _handleTwoFingerPan,
+                                    onPinchStart: () {
+                                      _pinchBaseScale = _viewportScale;
+                                    },
                                     onPinchScale: (scale) {
                                       setState(() {
                                         _viewportScale =
-                                            _viewportScale.clamp(0.5, 3.0) *
-                                                scale.clamp(0.5, 2.0);
-                                        _viewportScale =
-                                            _viewportScale.clamp(0.5, 3.0);
+                                            (_pinchBaseScale * scale)
+                                                .clamp(0.5, 3.0);
                                       });
                                     },
                                     onNearBottomEdge: _handleNearBottomEdge,

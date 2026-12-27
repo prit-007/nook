@@ -1,0 +1,4 @@
+Nook 1.1.3 — Doodle Canvas Pinch-Zoom Fix
+
+- Fixed overly sensitive pinch-to-zoom on the doodle canvas where zooming compounded per frame or jumped after a deadzone.
+- Multi-touch pan and zoom now track screen-space pointer coordinates smoothly from 0.5x to 3.0x.

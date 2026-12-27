@@ -24,6 +24,7 @@ class DoodleCanvas extends StatefulWidget {
     this.boundaryKey,
     this.noteScheme,
     this.onTwoFingerPan,
+    this.onPinchStart,
     this.onPinchScale,
     this.onNearBottomEdge,
     required this.policy,
@@ -40,6 +41,9 @@ class DoodleCanvas extends StatefulWidget {
   /// Called when the user pans with two or more pointers (used to scroll the
   /// infinite canvas). [deltaY] is positive when the fingers move downward.
   final ValueChanged<double>? onTwoFingerPan;
+
+  /// Called when a two-pointer pinch gesture begins.
+  final VoidCallback? onPinchStart;
 
   /// Called when the user pinches two pointers to zoom the canvas. [scale]
   /// is the ratio of the current pointer distance to the initial distance.
@@ -133,17 +137,24 @@ class _DoodleCanvasState extends State<DoodleCanvas> {
       widget.controller.swapTool();
       return;
     }
-    _activePointers[event.pointer] = event.localPosition;
+    // Track multi-touch pan/pinch in global (unscaled) screen coordinates so
+    // changing Transform.scale on the canvas does not feed back into pointer
+    // distances or focal deltas mid-gesture.
+    _activePointers[event.pointer] = event.position;
     if (_activePointers.length >= 2) {
       _holdSnapTimer?.cancel();
       _holdSnapTimer = null;
+      final wasMultiTouch = _multiTouch;
       _multiTouch = true;
       widget.controller.cancelStroke();
       _lastFocalDelta = _focalPoint();
       _initialPinchDistance = _pointerDistance();
+      if (!wasMultiTouch) {
+        widget.onPinchStart?.call();
+      }
       return;
     }
-    _lastFocalDelta = event.localPosition;
+    _lastFocalDelta = event.position;
 
     // Selection mode: no active stroke and a shape is already selected —
     // tapping a handle starts a resize drag, tapping elsewhere deselects.
@@ -175,7 +186,7 @@ class _DoodleCanvasState extends State<DoodleCanvas> {
 
   void _handlePointerMove(PointerMoveEvent event) {
     if (!_activePointers.containsKey(event.pointer)) return;
-    _activePointers[event.pointer] = event.localPosition;
+    _activePointers[event.pointer] = event.position;
     if (_multiTouch) {
       _holdSnapTimer?.cancel();
       _holdSnapTimer = null;

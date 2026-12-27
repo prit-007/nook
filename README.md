@@ -80,7 +80,7 @@ Three clauses, three promises:
 
 ## Status
 
-🚧 **v1.1.2** — Encrypted local-first notes, three home-screen widgets
+🚧 **v1.1.3** — Encrypted local-first notes, three home-screen widgets
 (Material You pinned-note widget, Quick Capture Strip, Upcoming Reminders),
 floating Quick Capture (`QuickCaptureActivity`, app shortcuts, Quick Settings
 tile, Android share target), a live mockups gallery with in-app widget
@@ -93,7 +93,7 @@ export/import, in-app log viewer, and Windows/Linux installers.
 > validated on real hardware, and mDNS discovery is unproven on some Android
 > stacks. Do not rely on sync for anything you cannot afford to lose.
 
-Current `pubspec.yaml` version: **1.1.2+23**. See
+Current `pubspec.yaml` version: **1.1.3+24**. See
 [`docs/IMPLEMENTATION-CHECKLIST.md`](docs/IMPLEMENTATION-CHECKLIST.md).
 
 ## Features
@@ -115,7 +115,8 @@ Current `pubspec.yaml` version: **1.1.2+23**. See
 
 ## Downloads & releases
 
-Signed release binaries are published to the
+Nook is available on [F-Droid](https://f-droid.org/packages/com.devparadise.nook/)
+(`com.devparadise.nook`), and signed release binaries are published to the
 [releases page](https://github.com/prit-007/nook/releases) on every tagged
 release via GitHub Actions. Watch the releases page or use the in-app update
 checker (Settings → About → Check for Updates).
