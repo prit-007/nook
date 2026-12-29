@@ -2,7 +2,7 @@
 
 <img src="assets/icons/favicon_full.png" alt="Nook — your notes. your device. yours." width="128" height="128" />
 
-# 🕊️ Nook
+# Nook
 
 > **Your notes. Your device. Yours.**
 
@@ -16,10 +16,21 @@ server, never through us.
 
 <br />
 
-![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg)
-![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20macOS%20%7C%20Linux%20%7C%20Windows%20%7C%20Web-lightgrey.svg)
-![Flutter](https://img.shields.io/badge/Flutter-3.50%20stable-02569B.svg)
-![Status](https://img.shields.io/badge/status-alpha-important.svg)
+[![F-Droid](https://img.shields.io/f-droid/v/com.devparadise.nook?style=for-the-badge&logo=f-droid&logoColor=white&label=F-Droid&color=1976D2)](https://f-droid.org/packages/com.devparadise.nook/)
+[![Release](https://img.shields.io/github/v/release/prit-007/nook?style=for-the-badge&logo=github&label=Release&color=6338E8)](https://github.com/prit-007/nook/releases/latest)
+[![License](https://img.shields.io/badge/License-GPL--3.0-084C35?style=for-the-badge)](LICENSE)
+[![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20iOS%20%7C%20macOS%20%7C%20Linux%20%7C%20Windows-242032?style=for-the-badge)](#downloads--releases)
+[![Flutter](https://img.shields.io/badge/Flutter-3.50.2-02569B?style=for-the-badge&logo=flutter&logoColor=white)](pubspec.yaml)
+
+<br />
+
+<a href="https://f-droid.org/packages/com.devparadise.nook/">
+  <img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="72" />
+</a>
+
+<br />
+
+[Website](https://prit-007.github.io/nook/) • [Downloads](#downloads--releases) • [Releases](https://github.com/prit-007/nook/releases) • [Changelog](CHANGELOG.md) • [Architecture](docs/ARCHITECTURE.md)
 
 </div>
 
@@ -115,33 +126,39 @@ Current `pubspec.yaml` version: **1.1.3+24**. See
 
 ## Downloads & releases
 
-Nook is available on [F-Droid](https://f-droid.org/packages/com.devparadise.nook/)
-(`com.devparadise.nook`), and signed release binaries are published to the
-[releases page](https://github.com/prit-007/nook/releases) on every tagged
-release via GitHub Actions. Watch the releases page or use the in-app update
-checker (Settings → About → Check for Updates).
+<div align="center">
 
-Build from source if you prefer:
+<a href="https://f-droid.org/packages/com.devparadise.nook/">
+  <img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="68" />
+</a>
 
-- **Android**: build an APK yourself (see [Build a release APK](#build-a-release-apk)).
-- **Linux**: build from source on a Linux host (see [Run it](#run-it)).
-- **Windows**: build the installer on a Windows host (see
-  [Build the Windows installer](#build-the-windows-installer)).
-- **macOS/iOS**: unsigned builds only — a code-signing certificate is required
-  to run them on real hardware.
+<p><strong>Recommended for Android:</strong> install <a href="https://f-droid.org/packages/com.devparadise.nook/"><code>com.devparadise.nook</code> on F-Droid</a> for reproducible builds verified against upstream signatures and automatic updates.</p>
 
-### What CI ships per release
+</div>
 
-Every tagged release triggers `CI & Release` (`.github/workflows/ci.yml`),
-which uploads all of these to the GitHub release when their builds succeed:
+Direct signed binaries (and desktop/mobile bundles) are published on every tagged
+release via GitHub Actions on the
+[releases page](https://github.com/prit-007/nook/releases). You can also use
+the in-app update checker (**Settings → About → Check for Updates**).
 
-| Platform | Artifact |
-|---|---|
-| Android | universal signed `app-release.apk` + split-per-ABI `*-release.apk` files |
-| Windows | `nook-windows-<version>.zip` + `nook_setup_<version>.exe` (Inno Setup) |
-| macOS | `nook-macos-<version>.zip` (unsigned `.app`) |
-| Linux | `nook-linux-<version>.tar.gz` (release bundle) |
-| iOS | `nook-ios-<version>.zip` (unsigned `Runner.app`) |
+### All platforms (`v1.1.3`)
+
+| Platform | Variant / ABI | Download | Notes |
+|---|---|---|---|
+| **Android** | **F-Droid** (`com.devparadise.nook`) | [Get it on F-Droid](https://f-droid.org/packages/com.devparadise.nook/) | Reproducible build, auto-updates |
+| **Android** | `arm64-v8a` (64-bit ARM, recommended) | [`app-arm64-v8a-release.apk`](https://github.com/prit-007/nook/releases/download/v1.1.3/app-arm64-v8a-release.apk) | Signed split-ABI APK |
+| **Android** | `armeabi-v7a` (32-bit ARM) | [`app-armeabi-v7a-release.apk`](https://github.com/prit-007/nook/releases/download/v1.1.3/app-armeabi-v7a-release.apk) | Signed split-ABI APK |
+| **Android** | `x86_64` (x86_64 tablets / emulators) | [`app-x86_64-release.apk`](https://github.com/prit-007/nook/releases/download/v1.1.3/app-x86_64-release.apk) | Signed split-ABI APK |
+| **Android** | Universal (all ABIs) | [`app-release.apk`](https://github.com/prit-007/nook/releases/download/v1.1.3/app-release.apk) | Single signed APK for any Android device |
+| **Windows** | Installer (`.exe`) | [`nook_setup_1.1.3.exe`](https://github.com/prit-007/nook/releases/download/v1.1.3/nook_setup_1.1.3.exe) | Inno Setup per-user wizard (no admin) |
+| **Windows** | Portable (`.zip`) | [`nook-windows-v1.1.3.zip`](https://github.com/prit-007/nook/releases/download/v1.1.3/nook-windows-v1.1.3.zip) | Extract and run, no installer needed |
+| **Linux** | Release bundle (`.tar.gz`) | [`nook-linux-v1.1.3.tar.gz`](https://github.com/prit-007/nook/releases/download/v1.1.3/nook-linux-v1.1.3.tar.gz) | Needs `libsecret` + GStreamer runtime |
+| **macOS** | `.app` archive (`.zip`) | [`nook-macos-v1.1.3.zip`](https://github.com/prit-007/nook/releases/download/v1.1.3/nook-macos-v1.1.3.zip) | Unsigned build (self-sign or allow locally) |
+| **iOS** | `Runner.app` (`.zip`) | [`nook-ios-v1.1.3.zip`](https://github.com/prit-007/nook/releases/download/v1.1.3/nook-ios-v1.1.3.zip) | Unsigned build (requires own signing) |
+| **Checksums** | SHA-256 verification | [`SHA256SUMS.txt`](https://github.com/prit-007/nook/releases/download/v1.1.3/SHA256SUMS.txt) | Verify release artifact integrity |
+
+> **Prefer building from source?** See [Build a release APK](#build-a-release-apk),
+> [Build the Windows installer](#build-the-windows-installer), or [Run it](#run-it).
 
 ## Privacy & security model
 
