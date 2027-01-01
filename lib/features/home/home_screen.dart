@@ -260,9 +260,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               ),
               data: (notes) {
                 final sig = notes
-                    .where((n) => !n.deleted && !n.archived && !n.locked)
+                    .where((n) => !n.deleted && !n.archived)
                     .map((n) =>
-                        '${n.id}:${n.title}:${n.pinned}:${n.updatedAt.millisecondsSinceEpoch}')
+                        '${n.id}:${n.title}:${n.pinned}:${n.locked}:${n.colorSeed}:${n.updatedAt.millisecondsSinceEpoch}')
                     .join('|');
                 if (sig != _lastWidgetSyncSignature) {
                   _lastWidgetSyncSignature = sig;

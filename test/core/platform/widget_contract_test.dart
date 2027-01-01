@@ -59,33 +59,24 @@ void main() {
       }
     });
 
-    test('widget provider, service and config activity are registered', () {
+    test('widget receiver and config activity are registered', () {
       final manifest =
           File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
-      expect(manifest.contains('.NookWidgetProvider'), isTrue);
-      expect(manifest.contains('.NookWidgetConfigActivity'), isTrue);
-      expect(manifest.contains('.NookRemindersWidgetProvider'), isTrue);
+      expect(manifest.contains('.widget.NookPosterWidgetReceiver'), isTrue);
+      expect(manifest.contains('.widget.NookPosterConfigActivity'), isTrue);
+      expect(manifest.contains('android:exported="false"'), isTrue);
     });
 
     test('no widget depends on a bound RemoteViewsService', () {
-      // A collection adapter needs a bound RemoteViewsService. When the
-      // launcher cannot bind it, the whole widget shows "couldn't load", so
-      // the widgets render their rows statically instead.
       final manifest =
           File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
       expect(manifest.contains('BIND_REMOTEVIEWS'), isFalse);
       expect(manifest.contains('.NookWidgetService'), isFalse);
       expect(manifest.contains('.NookRemindersWidgetService'), isFalse);
-      for (final file in [
-        'android/app/src/main/kotlin/com/devparadise/nook/NookWidgetProvider.kt',
-        'android/app/src/main/kotlin/com/devparadise/nook/NookRemindersWidgetProvider.kt',
-      ]) {
-        expect(
-          File(file).readAsStringSync().contains('RemoteViewsService'),
-          isFalse,
-          reason: '$file must not rely on a RemoteViewsService.',
-        );
-      }
+      final poster = File(
+        'android/app/src/main/kotlin/com/devparadise/nook/widget/NookPosterWidget.kt',
+      ).readAsStringSync();
+      expect(poster.contains('RemoteViewsService'), isFalse);
     });
 
     test('reminder receivers are declared so alarms survive a reboot', () {

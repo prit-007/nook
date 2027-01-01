@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
 
@@ -9,6 +10,7 @@ import '../../data/database.dart';
 import '../../data/repositories/reminder_repository.dart';
 import '../../data/tables/notes.dart';
 import 'widget_note_preview.dart';
+import 'widget_snapshot_publisher.dart';
 
 /// Abstraction over `package:home_widget` for unit testing.
 abstract class HomeWidgetBridge {
@@ -105,6 +107,8 @@ class HomeWidgetService {
       'NookQuickCaptureWidgetProvider';
   static const String androidRemindersProviderName =
       'NookRemindersWidgetProvider';
+  static const String androidShelfProviderName = 'NookShelfWidgetReceiver';
+  static const String androidTodayProviderName = 'NookTodayWidgetReceiver';
   static const String iOSWidgetName = 'NookWidget';
   static const MethodChannel _widgetsChannel =
       MethodChannel('com.nook/widgets');
@@ -274,6 +278,15 @@ class HomeWidgetService {
       );
       await _bridge.updateWidget(androidName: androidQuickCaptureProviderName);
       await _bridge.updateWidget(androidName: androidRemindersProviderName);
+
+      // Publish encrypted Glance widget snapshot (no-op if channel absent).
+      final brightness =
+          WidgetsBinding.instance.platformDispatcher.platformBrightness;
+      await publishWidgetSnapshot(
+        notes,
+        brightness,
+        database: database,
+      );
     } catch (e) {
       // Safe no-op on unsupported desktop/test platforms without widget host.
     }
@@ -354,6 +367,9 @@ class HomeWidgetService {
     }
     if (uri.host == 'note' && uri.pathSegments.isNotEmpty) {
       return '/note/${uri.pathSegments.first}';
+    }
+    if (uri.host == 'notebook' && uri.pathSegments.isNotEmpty) {
+      return '/notebooks/${uri.pathSegments.first}';
     }
     return null;
   }
