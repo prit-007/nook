@@ -16,6 +16,7 @@ import '../../../data/repositories/notebook_repository.dart';
 import '../../../data/repositories/tag_repository.dart';
 import '../../../data/tables/attachments.dart';
 import '../../../data/tables/notes.dart';
+import '../models/home_view_mode.dart';
 import '../providers/note_card_metadata_provider.dart';
 import 'card_tag_pill.dart';
 import 'note_quick_actions_sheet.dart';
@@ -29,6 +30,7 @@ class NoteDoodleCard extends ConsumerStatefulWidget {
     this.onLongPress,
     this.onSelectNote,
     this.preloadedMetadata,
+    this.density = HomeCardDensity.medium,
   });
 
   final Note note;
@@ -36,6 +38,7 @@ class NoteDoodleCard extends ConsumerStatefulWidget {
   final VoidCallback? onLongPress;
   final VoidCallback? onSelectNote;
   final NoteCardMetadata? preloadedMetadata;
+  final HomeCardDensity density;
 
   @override
   ConsumerState<NoteDoodleCard> createState() => _NoteDoodleCardState();
@@ -116,6 +119,12 @@ class _NoteDoodleCardState extends ConsumerState<NoteDoodleCard> {
   Widget build(BuildContext context) {
     final cardScheme = noteSchemeFor(context, widget.note.colorSeed);
 
+    final doodleHeight = switch (widget.density) {
+      HomeCardDensity.compact => 112.0,
+      HomeCardDensity.medium => 132.0,
+      HomeCardDensity.large => 156.0,
+    };
+
     return GestureDetector(
       onTapDown: (_) => setState(() => _isPressed = true),
       onTapUp: (_) => setState(() => _isPressed = false),
@@ -139,8 +148,7 @@ class _NoteDoodleCardState extends ConsumerState<NoteDoodleCard> {
           child: Material(
             color: Colors.transparent,
             child: Container(
-              height: 140,
-              margin: const EdgeInsets.only(bottom: 16),
+              height: doodleHeight,
               decoration: BoxDecoration(
                 color: _hasColor
                     ? Color.alphaBlend(

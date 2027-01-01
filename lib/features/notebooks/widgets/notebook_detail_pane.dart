@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' hide Column, isNotNull, isNull;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 
@@ -181,18 +182,15 @@ class _NotebookNotesPaneState extends ConsumerState<_NotebookNotesPane> {
                         subtitle: 'Create a note and assign it here.',
                         animate: false,
                       )
-                    : GridView.builder(
+                    : MasonryGridView.count(
                         padding: const EdgeInsets.all(20),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 14,
-                          crossAxisSpacing: 14,
-                          childAspectRatio: 0.8,
-                        ),
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 14,
+                        crossAxisSpacing: 14,
                         itemCount: _notes.length,
                         itemBuilder: (context, index) => NoteCard(
                           note: _notes[index],
+                          shrinkWrap: true,
                           // rendered in the NotebookDetailPane (kept alive in
                           // the NotebooksScreen IndexedStack) never collides.
                           heroTag:

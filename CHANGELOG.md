@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Collapsible / Toggle lists (#112):** Updated `CollapsibleBlockComponentWidget` with `NestedBlockComponentStatefulWidgetMixin` to render and toggle indented child blocks with a collapsed child-count badge, added **Toggle list** to the mobile Blocks menu and `/` slash menu, and added the `>> ` markdown shortcut.
+- **Dynamic masonry card heights & Card size presets (#115):** Removed fixed `220px` banner heights and double margins on Home cards, converted Notebook/Tag/Search note grids to `MasonryGridView` / `SliverMasonryGrid` with `NoteCard(shrinkWrap: true)`, and added persisted **Compact / Medium / Large** card size presets in **View options**.
+
 ### Bug Fixes
 - **No duplicate title in note card previews (#114):** Added `noteBodyPreview()` to strip the duplicated leading title line from `Note.plainText` across `NoteCard`, `NoteMinimalCard`, `NoteBannerCard`, and `ArchiveScreen`.
 - **Persist Notebooks layout preference (#111):** Saved and restored `NotebookViewMode` (`grid` / `list` / `drillDown`) in `SharedPreferences` (`nook_notebooks_view_mode`) across tab switches and app restarts.
