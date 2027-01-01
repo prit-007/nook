@@ -161,6 +161,32 @@ class _WidgetsGalleryScreenState extends ConsumerState<WidgetsGalleryScreen> {
                     'Upcoming Reminders',
                   ),
                 ),
+                const SizedBox(height: NookTokens.kSpacingLg),
+                _WidgetShowcaseCard(
+                  title: 'Nook Shelf',
+                  sizeBadge: '4×2 · Mosaic',
+                  description:
+                      'Spotify-style 2×2 mosaic of your notebook covers and '
+                      'doodle thumbnails; tap any tile to open that notebook.',
+                  mockup: const _ShelfWidgetMockup(),
+                  onAdd: () => _pinWidget(
+                    HomeWidgetService.androidShelfProviderName,
+                    'Nook Shelf',
+                  ),
+                ),
+                const SizedBox(height: NookTokens.kSpacingLg),
+                _WidgetShowcaseCard(
+                  title: 'Nook Today',
+                  sizeBadge: '2×2 / 4×2 · Activity',
+                  description:
+                      'Time-of-day greeting, notes written today, and a 7-day '
+                      'activity bar strip in your accent color.',
+                  mockup: const _TodayWidgetMockup(),
+                  onAdd: () => _pinWidget(
+                    HomeWidgetService.androidTodayProviderName,
+                    'Nook Today',
+                  ),
+                ),
               ],
             ),
           ),
@@ -251,6 +277,147 @@ class _WidgetShowcaseCard extends StatelessWidget {
               color: scheme.onSecondaryContainer,
             ),
             label: const Text('Add to Home Screen'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ShelfWidgetMockup extends StatelessWidget {
+  const _ShelfWidgetMockup();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final tiles = [
+      ('Work', '6 notes', const Color(0xFFBF4A3F)),
+      ('Journal', '12 notes', const Color(0xFF006A6A)),
+      ('Ideas', '4 notes', const Color(0xFF7D5700)),
+      ('Reading', '9 notes', const Color(0xFF6750A4)),
+    ];
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: GridView.count(
+        crossAxisCount: 2,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+        childAspectRatio: 2.1,
+        children: [
+          for (final (name, count, seed) in tiles)
+            Builder(
+              builder: (context) {
+                final tileScheme = ColorScheme.fromSeed(
+                  seedColor: seed,
+                  brightness: Theme.of(context).brightness,
+                );
+                return Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: tileScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: tileScheme.onPrimaryContainer,
+                        ),
+                      ),
+                      Text(
+                        count,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: tileScheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TodayWidgetMockup extends StatelessWidget {
+  const _TodayWidgetMockup();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    const bars = [0.25, 0.5, 0.35, 0.8, 0.45, 0.65, 1.0];
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Good afternoon',
+            style: TextStyle(
+              fontFamily: 'Playfair Display',
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              color: scheme.onSurface,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            '3 notes today',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: scheme.primary,
+            ),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            height: 44,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (var i = 0; i < bars.length; i++) ...[
+                  Expanded(
+                    child: FractionallySizedBox(
+                      heightFactor: bars[i],
+                      alignment: Alignment.bottomCenter,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: i == bars.length - 1
+                              ? scheme.primary
+                              : scheme.primary.withValues(alpha: 0.30),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (i < bars.length - 1) const SizedBox(width: 6),
+                ],
+              ],
+            ),
           ),
         ],
       ),
