@@ -3,6 +3,46 @@ import 'package:material_ui/material_ui.dart';
 import 'design_tokens.dart';
 import 'note_theme_scope.dart';
 
+/// Builds a [ColorScheme] for [colorSeed] at [brightness].
+///
+/// When [colorSeed] is null or empty, falls back to [fallback] (or a seed
+/// scheme generated from [NookColors.defaultSeed] when [fallback] is omitted).
+ColorScheme noteSchemeForSeed(
+  String? colorSeed,
+  Brightness brightness, {
+  ColorScheme? fallback,
+}) {
+  if (colorSeed == null || colorSeed.isEmpty) {
+    return fallback ??
+        ColorScheme.fromSeed(
+          seedColor: NookColors.defaultSeed,
+          brightness: brightness,
+        );
+  }
+  final seed = NookColors.parseHex(colorSeed);
+  final noteScheme = ColorScheme.fromSeed(
+    seedColor: seed,
+    brightness: brightness,
+  );
+  if (fallback == null) return noteScheme;
+  return noteScheme.copyWith(
+    surface: fallback.surface,
+    surfaceDim: fallback.surfaceDim,
+    surfaceBright: fallback.surfaceBright,
+    surfaceContainerLowest: fallback.surfaceContainerLowest,
+    surfaceContainerLow: fallback.surfaceContainerLow,
+    surfaceContainer: fallback.surfaceContainer,
+    surfaceContainerHigh: fallback.surfaceContainerHigh,
+    surfaceContainerHighest: fallback.surfaceContainerHighest,
+  );
+}
+
+/// Returns whether [primary] has a warm hue (editorial Playfair Display) vs cool (Inter).
+bool isWarmColor(Color primary) {
+  final hue = HSLColor.fromColor(primary).hue;
+  return (hue >= 0 && hue <= 60) || hue >= 330;
+}
+
 /// Builds a brightness-aware [ColorScheme] for a note's color seed.
 ///
 /// Falls back to the ambient [Theme] scheme when [colorSeed] is null or empty.
@@ -13,24 +53,7 @@ import 'note_theme_scope.dart';
 /// (primary/secondary/tertiary/containers) stays intact.
 ColorScheme noteSchemeFor(BuildContext context, String? colorSeed) {
   final ambient = Theme.of(context).colorScheme;
-  if (colorSeed == null || colorSeed.isEmpty) {
-    return ambient;
-  }
-  final seed = NookColors.parseHex(colorSeed);
-  final noteScheme = ColorScheme.fromSeed(
-    seedColor: seed,
-    brightness: ambient.brightness,
-  );
-  return noteScheme.copyWith(
-    surface: ambient.surface,
-    surfaceDim: ambient.surfaceDim,
-    surfaceBright: ambient.surfaceBright,
-    surfaceContainerLowest: ambient.surfaceContainerLowest,
-    surfaceContainerLow: ambient.surfaceContainerLow,
-    surfaceContainer: ambient.surfaceContainer,
-    surfaceContainerHigh: ambient.surfaceContainerHigh,
-    surfaceContainerHighest: ambient.surfaceContainerHighest,
-  );
+  return noteSchemeForSeed(colorSeed, ambient.brightness, fallback: ambient);
 }
 
 /// Builds a custom [TextTheme] based on the note's primary hue.
@@ -70,9 +93,5 @@ class NoteTheme extends StatelessWidget {
 /// Extension on [BuildContext] for convenient per-note theme access.
 extension NoteThemeExtension on BuildContext {
   /// Whether the current note's primary hue is warm (editorial serif).
-  bool get isNoteWarm {
-    final scheme = NoteThemeScope.of(this);
-    final hue = HSLColor.fromColor(scheme.primary).hue;
-    return (hue >= 0 && hue <= 60) || hue >= 330;
-  }
+  bool get isNoteWarm => isWarmColor(NoteThemeScope.of(this).primary);
 }

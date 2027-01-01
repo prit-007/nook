@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
-- **Collapsible / Toggle lists (#112):** Updated `CollapsibleBlockComponentWidget` with `NestedBlockComponentStatefulWidgetMixin` to render and toggle indented child blocks with a collapsed child-count badge, added **Toggle list** to the mobile Blocks menu and `/` slash menu, and added the `>> ` markdown shortcut.
-- **Dynamic masonry card heights & Card size presets (#115):** Removed fixed `220px` banner heights and double margins on Home cards, converted Notebook/Tag/Search note grids to `MasonryGridView` / `SliverMasonryGrid` with `NoteCard(shrinkWrap: true)`, and added persisted **Compact / Medium / Large** card size presets in **View options**.
+### Android Home-Screen Widgets (Jetpack Glance + Canvas)
+- **Redesigned widget architecture:** Replaced the 3 legacy RemoteViews XML widgets with 5 Jetpack Glance + Canvas home-screen widgets powered by an encrypted-at-rest (`AndroidKeyStore` AES-256-GCM) snapshot published over `MethodChannel('com.nook/widget_snapshot')`, with strict redaction of locked notes.
+- **Poster (`NookPosterWidget`):** Seed-colored poster card with `-6°` tilted doodle sticker, warm Playfair Display / cool Inter typography matching `isNoteWarm`, per-instance Compose configuration (`NookPosterConfigActivity`), `"Next"` cycling, and `Editorial`, `Sticker`, `Minimal`, and `Ink (AMOLED)` styles.
+- **Capture Dock (`NookCaptureDockWidget`):** `4×1` / `5×1` seed-tinted action dock for Note, Task, Sketch, Voice, and Reminder (labels auto-hide below `240dp`).
+- **Reminders (`NookRemindersWidget`):** Playfair Display day header, Canvas countdown rings, and `AlarmManager` exact-alarm refresh scheduling.
+- **Shelf (`NookShelfWidget`) & Today (`NookTodayWidget`):** `2×2` notebook cover mosaic (`nook://notebook/<id>` deep links) and a time-of-day greeting with a 7-day accent activity bar strip.
+- **Widgets Gallery:** Added interactive visual mockups and one-tap pinning for Shelf and Today alongside Poster, Capture Dock, and Reminders.
 
 ## [1.1.3] - 2026-12-27
 
