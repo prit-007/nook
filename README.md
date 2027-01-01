@@ -91,20 +91,21 @@ Three clauses, three promises:
 
 ## Status
 
-🚧 **v1.1.3** — Encrypted local-first notes, three home-screen widgets
-(Material You pinned-note widget, Quick Capture Strip, Upcoming Reminders),
-floating Quick Capture (`QuickCaptureActivity`, app shortcuts, Quick Settings
-tile, Android share target), a live mockups gallery with in-app widget
-pinning, voice memos with live waveform, exact-alarm reminders with
-Done/Snooze actions, libp2p/UDX peer sync, soft-delete Bin, vault
-export/import, in-app log viewer, and Windows/Linux installers.
+🚧 **v1.2.0** — Encrypted local-first notes, five Jetpack Glance + Canvas
+home-screen widgets (Poster, Capture Dock, Reminders, Shelf, Today), collapsible
+toggle lists, dynamic masonry card sizing, floating Quick Capture
+(`QuickCaptureActivity`, app shortcuts, Quick Settings tile, Android share
+target), a live mockups gallery with in-app widget pinning, voice memos with
+live waveform, exact-alarm reminders with Done/Snooze actions, libp2p/UDX peer
+sync, soft-delete Bin, vault export/import, in-app log viewer, and
+Windows/Linux installers.
 
 > ⚠️ **Sync is still in testing/development.** The loopback transport and
 > orchestrator tests are green, but physical-device sync has not yet been
 > validated on real hardware, and mDNS discovery is unproven on some Android
 > stacks. Do not rely on sync for anything you cannot afford to lose.
 
-Current `pubspec.yaml` version: **1.1.3+24**. See
+Current `pubspec.yaml` version: **1.2.0+25**. See
 [`docs/IMPLEMENTATION-CHECKLIST.md`](docs/IMPLEMENTATION-CHECKLIST.md).
 
 ## Features
@@ -141,21 +142,21 @@ release via GitHub Actions on the
 [releases page](https://github.com/prit-007/nook/releases). You can also use
 the in-app update checker (**Settings → About → Check for Updates**).
 
-### All platforms (`v1.1.3`)
+### All platforms (`v1.2.0`)
 
 | Platform | Variant / ABI | Download | Notes |
 |---|---|---|---|
 | **Android** | **F-Droid** (`com.devparadise.nook`) | [Get it on F-Droid](https://f-droid.org/packages/com.devparadise.nook/) | Reproducible build, auto-updates |
-| **Android** | `arm64-v8a` (64-bit ARM, recommended) | [`app-arm64-v8a-release.apk`](https://github.com/prit-007/nook/releases/download/v1.1.3/app-arm64-v8a-release.apk) | Signed split-ABI APK |
-| **Android** | `armeabi-v7a` (32-bit ARM) | [`app-armeabi-v7a-release.apk`](https://github.com/prit-007/nook/releases/download/v1.1.3/app-armeabi-v7a-release.apk) | Signed split-ABI APK |
-| **Android** | `x86_64` (x86_64 tablets / emulators) | [`app-x86_64-release.apk`](https://github.com/prit-007/nook/releases/download/v1.1.3/app-x86_64-release.apk) | Signed split-ABI APK |
-| **Android** | Universal (all ABIs) | [`app-release.apk`](https://github.com/prit-007/nook/releases/download/v1.1.3/app-release.apk) | Single signed APK for any Android device |
-| **Windows** | Installer (`.exe`) | [`nook_setup_1.1.3.exe`](https://github.com/prit-007/nook/releases/download/v1.1.3/nook_setup_1.1.3.exe) | Inno Setup per-user wizard (no admin) |
-| **Windows** | Portable (`.zip`) | [`nook-windows-v1.1.3.zip`](https://github.com/prit-007/nook/releases/download/v1.1.3/nook-windows-v1.1.3.zip) | Extract and run, no installer needed |
-| **Linux** | Release bundle (`.tar.gz`) | [`nook-linux-v1.1.3.tar.gz`](https://github.com/prit-007/nook/releases/download/v1.1.3/nook-linux-v1.1.3.tar.gz) | Needs `libsecret` + GStreamer runtime |
-| **macOS** | `.app` archive (`.zip`) | [`nook-macos-v1.1.3.zip`](https://github.com/prit-007/nook/releases/download/v1.1.3/nook-macos-v1.1.3.zip) | Unsigned build (self-sign or allow locally) |
-| **iOS** | `Runner.app` (`.zip`) | [`nook-ios-v1.1.3.zip`](https://github.com/prit-007/nook/releases/download/v1.1.3/nook-ios-v1.1.3.zip) | Unsigned build (requires own signing) |
-| **Checksums** | SHA-256 verification | [`SHA256SUMS.txt`](https://github.com/prit-007/nook/releases/download/v1.1.3/SHA256SUMS.txt) | Verify release artifact integrity |
+| **Android** | `arm64-v8a` (64-bit ARM, recommended) | [`app-arm64-v8a-release.apk`](https://github.com/prit-007/nook/releases/download/v1.2.0/app-arm64-v8a-release.apk) | Signed split-ABI APK |
+| **Android** | `armeabi-v7a` (32-bit ARM) | [`app-armeabi-v7a-release.apk`](https://github.com/prit-007/nook/releases/download/v1.2.0/app-armeabi-v7a-release.apk) | Signed split-ABI APK |
+| **Android** | `x86_64` (x86_64 tablets / emulators) | [`app-x86_64-release.apk`](https://github.com/prit-007/nook/releases/download/v1.2.0/app-x86_64-release.apk) | Signed split-ABI APK |
+| **Android** | Universal (all ABIs) | [`app-release.apk`](https://github.com/prit-007/nook/releases/download/v1.2.0/app-release.apk) | Single signed APK for any Android device |
+| **Windows** | Installer (`.exe`) | [`nook_setup_1.2.0.exe`](https://github.com/prit-007/nook/releases/download/v1.2.0/nook_setup_1.2.0.exe) | Inno Setup per-user wizard (no admin) |
+| **Windows** | Portable (`.zip`) | [`nook-windows-v1.2.0.zip`](https://github.com/prit-007/nook/releases/download/v1.2.0/nook-windows-v1.2.0.zip) | Extract and run, no installer needed |
+| **Linux** | Release bundle (`.tar.gz`) | [`nook-linux-v1.2.0.tar.gz`](https://github.com/prit-007/nook/releases/download/v1.2.0/nook-linux-v1.2.0.tar.gz) | Needs `libsecret` + GStreamer runtime |
+| **macOS** | `.app` archive (`.zip`) | [`nook-macos-v1.2.0.zip`](https://github.com/prit-007/nook/releases/download/v1.2.0/nook-macos-v1.2.0.zip) | Unsigned build (self-sign or allow locally) |
+| **iOS** | `Runner.app` (`.zip`) | [`nook-ios-v1.2.0.zip`](https://github.com/prit-007/nook/releases/download/v1.2.0/nook-ios-v1.2.0.zip) | Unsigned build (requires own signing) |
+| **Checksums** | SHA-256 verification | [`SHA256SUMS.txt`](https://github.com/prit-007/nook/releases/download/v1.2.0/SHA256SUMS.txt) | Verify release artifact integrity |
 
 > **Prefer building from source?** See [Build a release APK](#build-a-release-apk),
 > [Build the Windows installer](#build-the-windows-installer), or [Run it](#run-it).

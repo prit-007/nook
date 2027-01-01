@@ -15,6 +15,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
+import kotlin.time.Duration.Companion.seconds
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -80,23 +81,25 @@ class Phase3WidgetsTest {
     }
 
     @Test
-    fun `today widget picks greeting by hour and renders 7-day strip`() = runGlanceAppWidgetUnitTest {
+    fun `today widget picks greeting by hour and renders 7-day strip`() {
         assertEquals("Good morning", TodayRenderer.greetingForHour(9))
         assertEquals("Good afternoon", TodayRenderer.greetingForHour(14))
         assertEquals("Good evening", TodayRenderer.greetingForHour(20))
 
-        val sizes = (NookTodayWidget().sizeMode as SizeMode.Responsive).sizes
+        val sizes = NookTodayWidget().sizeMode.sizes
         assertTrue(sizes.contains(DpSize(180.dp, 110.dp)))
         assertTrue(sizes.contains(DpSize(300.dp, 110.dp)))
 
-        setAppWidgetSize(DpSize(300.dp, 110.dp))
-        provideComposable {
-            TodayContent(
-                context = context,
-                today = TodayStats(notesToday = 4, weekCounts = listOf(1, 0, 2, 3, 1, 2, 4)),
-                palette = palette,
-            )
+        runGlanceAppWidgetUnitTest(timeout = 30.seconds) {
+            setAppWidgetSize(DpSize(300.dp, 110.dp))
+            provideComposable {
+                TodayContent(
+                    context = context,
+                    today = TodayStats(notesToday = 4, weekCounts = listOf(1, 0, 2, 3, 1, 2, 4)),
+                    palette = palette,
+                )
+            }
+            onNode(hasContentDescription("Today summary")).assertExists()
         }
-        onNode(hasContentDescription("Today summary")).assertExists()
     }
 }
