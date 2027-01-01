@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="nook_poster_widget_label">Nook Poster</string>
+    <string name="nook_poster_widget_description">Your pinned note as a designed poster with its seed color, typography, and doodle sticker.</string>
+    <string name="nook_dock_widget_label">Nook Capture Dock</string>
+    <string name="nook_dock_widget_description">One-tap seed-tinted circles for Note, Task, Sketch, Voice, and Reminder.</string>
+    <string name="nook_shelf_widget_label">Nook Shelf</string>
+    <string name="nook_shelf_widget_description">2×2 mosaic of your notebook covers and doodle thumbnails.</string>
+    <string name="nook_today_widget_label">Nook Today</string>
+    <string name="nook_today_widget_description">Time-of-day greeting, notes written today, and a 7-day activity strip.</string>
     <string name="nook_widget_description">Pin a note to your home screen — read-only and scrollable — and capture new thoughts with one tap.</string>
     <string name="nook_widget_recent">Recent</string>
     <string name="nook_widget_empty">Pin a note to see it here.\nTap a button below to capture a thought.</string>

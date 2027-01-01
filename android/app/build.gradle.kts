@@ -2,7 +2,7 @@ import com.android.build.api.variant.FilterConfiguration
 import java.util.Properties
 
 // Per-ABI version codes (F-Droid's required scheme): base versionCode ×10 +
-// ABI offset → base 24 = 241 (armeabi-v7a), 242 (arm64-v8a), 243 (x86_64).
+// ABI offset → base 25 = 251 (armeabi-v7a), 252 (arm64-v8a), 253 (x86_64).
 val abiCodes = mapOf("armeabi-v7a" to 1, "arm64-v8a" to 2, "x86_64" to 3)
 
 // Read version directly from ../pubspec.yaml (rootProject is android/) to avoid
@@ -30,6 +30,7 @@ plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 // Release signing credentials live in android/key.properties (gitignored).
@@ -60,10 +61,18 @@ android {
         applicationId = "com.devparadise.nook"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        minSdk = maxOf(flutter.minSdkVersion, 23)
         targetSdk = 36
         versionCode = pubspecBuildNumber
         versionName = pubspecVersionName
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
     }
 
     signingConfigs {
@@ -97,6 +106,20 @@ android {
 dependencies {
     // Required by flutter_local_notifications (core library desugaring).
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+
+    // Jetpack Glance + Compose for redesigned Android home-screen widgets.
+    implementation("androidx.glance:glance-appwidget:1.2.0")
+    implementation("androidx.glance:glance-material3:1.2.0")
+    implementation(platform("androidx.compose:compose-bom:2025.05.00"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.activity:activity-compose:1.10.1")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("androidx.test:core:1.6.1")
+    testImplementation("androidx.glance:glance-testing:1.2.0")
+    testImplementation("androidx.glance:glance-appwidget-testing:1.2.0")
 }
 
 kotlin {
@@ -106,7 +129,7 @@ kotlin {
 }
 
 // F-Droid/Play ABI split version codes, matching the `%c * 10 + {1,2,3}` scheme:
-// base versionCode 24 → 241 (armeabi-v7a), 242 (arm64-v8a), 243 (x86_64).
+// base versionCode 25 → 251 (armeabi-v7a), 252 (arm64-v8a), 253 (x86_64).
 //
 // Since Flutter 3.50+, FlutterPlugin.kt configures split versionCodes in its own
 // `androidComponents.onVariants` callback (`abi * 1000 + base`). Registering our

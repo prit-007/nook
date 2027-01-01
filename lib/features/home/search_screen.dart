@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' hide Column;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -268,22 +269,19 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                       builder: (context, constraints) {
                                         final crossAxisCount =
                                             constraints.maxWidth > 600 ? 3 : 2;
-                                        return GridView.builder(
+                                        return MasonryGridView.count(
                                           shrinkWrap: true,
                                           physics:
                                               const NeverScrollableScrollPhysics(),
-                                          gridDelegate:
-                                              SliverGridDelegateWithFixedCrossAxisCount(
-                                            crossAxisCount: crossAxisCount,
-                                            mainAxisSpacing: 10,
-                                            crossAxisSpacing: 10,
-                                            childAspectRatio: 0.75,
-                                          ),
+                                          crossAxisCount: crossAxisCount,
+                                          mainAxisSpacing: 10,
+                                          crossAxisSpacing: 10,
                                           itemCount: _results.notes.length,
                                           itemBuilder: (context, index) {
                                             final note = _results.notes[index];
                                             return NoteCard(
                                               note: note,
+                                              shrinkWrap: true,
                                               onTap: () => context
                                                   .push('/note/${note.id}'),
                                             );

@@ -13,12 +13,16 @@ class HomeViewOptionsSheet extends StatefulWidget {
     required this.currentGroupBy,
     required this.onViewModeChanged,
     required this.onGroupByChanged,
+    this.currentCardDensity = HomeCardDensity.medium,
+    this.onCardDensityChanged,
   });
 
   final HomeViewMode currentViewMode;
   final HomeGroupBy currentGroupBy;
   final ValueChanged<HomeViewMode> onViewModeChanged;
   final ValueChanged<HomeGroupBy> onGroupByChanged;
+  final HomeCardDensity currentCardDensity;
+  final ValueChanged<HomeCardDensity>? onCardDensityChanged;
 
   static Future<void> show(
     BuildContext context, {
@@ -26,6 +30,8 @@ class HomeViewOptionsSheet extends StatefulWidget {
     required HomeGroupBy currentGroupBy,
     required ValueChanged<HomeViewMode> onViewModeChanged,
     required ValueChanged<HomeGroupBy> onGroupByChanged,
+    HomeCardDensity currentCardDensity = HomeCardDensity.medium,
+    ValueChanged<HomeCardDensity>? onCardDensityChanged,
   }) {
     HapticFeedback.selectionClick();
     return showModalBottomSheet<void>(
@@ -38,6 +44,8 @@ class HomeViewOptionsSheet extends StatefulWidget {
         currentGroupBy: currentGroupBy,
         onViewModeChanged: onViewModeChanged,
         onGroupByChanged: onGroupByChanged,
+        currentCardDensity: currentCardDensity,
+        onCardDensityChanged: onCardDensityChanged,
       ),
     );
   }
@@ -49,12 +57,14 @@ class HomeViewOptionsSheet extends StatefulWidget {
 class _HomeViewOptionsSheetState extends State<HomeViewOptionsSheet> {
   late HomeViewMode _viewMode;
   late HomeGroupBy _groupBy;
+  late HomeCardDensity _cardDensity;
 
   @override
   void initState() {
     super.initState();
     _viewMode = widget.currentViewMode;
     _groupBy = widget.currentGroupBy;
+    _cardDensity = widget.currentCardDensity;
   }
 
   @override
@@ -150,6 +160,46 @@ class _HomeViewOptionsSheetState extends State<HomeViewOptionsSheet> {
                       },
                     ),
                   ),
+                  if (widget.onCardDensityChanged != null &&
+                      _viewMode != HomeViewMode.compact) ...[
+                    const SizedBox(height: 24),
+                    Text(
+                      'Card size',
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.2,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<HomeCardDensity>(
+                        segments: const [
+                          ButtonSegment(
+                            value: HomeCardDensity.compact,
+                            label: Text('Small'),
+                          ),
+                          ButtonSegment(
+                            value: HomeCardDensity.medium,
+                            label: Text('Medium'),
+                          ),
+                          ButtonSegment(
+                            value: HomeCardDensity.large,
+                            label: Text('Large'),
+                          ),
+                        ],
+                        selected: {_cardDensity},
+                        onSelectionChanged: (val) {
+                          HapticFeedback.selectionClick();
+                          setState(() => _cardDensity = val.first);
+                          widget.onCardDensityChanged!(val.first);
+                        },
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 24),
                   Text(
                     'Group by',

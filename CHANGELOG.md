@@ -5,7 +5,19 @@ All notable changes to Nook are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.2.0] - 2027-01-01
+
+### Android Home-Screen Widgets (Jetpack Glance + Canvas)
+- **Redesigned widget architecture:** Replaced the 3 legacy RemoteViews XML widgets with 5 Jetpack Glance + Canvas home-screen widgets powered by an encrypted-at-rest (`AndroidKeyStore` AES-256-GCM) snapshot published over `MethodChannel('com.nook/widget_snapshot')`, with strict redaction of locked notes.
+- **Poster (`NookPosterWidget`):** Seed-colored poster card with `-6°` tilted doodle sticker, warm Playfair Display / cool Inter typography matching `isNoteWarm`, per-instance Compose configuration (`NookPosterConfigActivity`), `"Next"` cycling, and `Editorial`, `Sticker`, `Minimal`, and `Ink (AMOLED)` styles.
+- **Capture Dock (`NookCaptureDockWidget`):** `4×1` / `5×1` seed-tinted action dock for Note, Task, Sketch, Voice, and Reminder (labels auto-hide below `240dp`).
+- **Reminders (`NookRemindersWidget`):** Playfair Display day header, Canvas countdown rings, and `AlarmManager` exact-alarm refresh scheduling.
+- **Shelf (`NookShelfWidget`) & Today (`NookTodayWidget`):** `2×2` notebook cover mosaic (`nook://notebook/<id>` deep links) and a time-of-day greeting with a 7-day accent activity bar strip.
+- **Widgets Gallery:** Added interactive visual mockups and one-tap pinning for Shelf and Today alongside Poster, Capture Dock, and Reminders.
+
+### Features
+- **Collapsible / Toggle Lists (#112):** Collapsible blocks now render nested child blocks when expanded and collapse into a child-count badge pill when collapsed; added the `>> ` character shortcut, `'Toggle list'` in the mobile blocks menu, and `'Collapsible section'` in the `/` slash menu.
+- **Dynamic Masonry Card Height & Card Size Presets (#115):** Removed fixed-height card constraints across Home, Notebook detail, Tag detail, and Search so short notes shrink-wrap and longer notes expand naturally, and added **Card size** (`Small` / `Medium` / `Large`) presets in `HomeViewOptionsSheet` with `SharedPreferences` persistence.
 
 ### Bug Fixes
 - **No duplicate title in note card previews (#114):** Added `noteBodyPreview()` to strip the duplicated leading title line from `Note.plainText` across `NoteCard`, `NoteMinimalCard`, `NoteBannerCard`, and `ArchiveScreen`.
@@ -1162,7 +1174,8 @@ Editor UX upgrades, shape assist, checklist polish, and the CI release pipeline.
 - CI: GitHub Actions release pipeline with `softprops/action-gh-release`,
   tag-triggered APK builds, and auto-generated release notes.
 
-[Unreleased]: https://github.com/prit-007/nook/compare/v1.1.3...HEAD
+[Unreleased]: https://github.com/prit-007/nook/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/prit-007/nook/compare/v1.1.3...v1.2.0
 [1.1.3]: https://github.com/prit-007/nook/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/prit-007/nook/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/prit-007/nook/compare/v1.1.0...v1.1.1

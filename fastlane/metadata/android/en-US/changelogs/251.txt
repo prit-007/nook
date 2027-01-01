@@ -1,0 +1,6 @@
+Nook 1.2.0 — Glance Widgets, Toggle Lists & Dynamic Cards
+
+- Redesigned 5 Android home-screen widgets with Jetpack Glance & Canvas (Poster, Capture Dock, Reminders, Shelf, Today) with encrypted snapshots and Compose config.
+- Added collapsible toggle lists (>> shortcut & toolbar/slash menu) (#112).
+- Added dynamic masonry card heights and Small/Medium/Large card size presets (#115).
+- Fixed duplicate preview titles (#114) and Notebooks layout persistence (#111).

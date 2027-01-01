@@ -7,6 +7,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/adaptive_breakpoints.dart';
 import '../../core/platform/home_widget_service.dart';
@@ -51,6 +52,10 @@ import 'widgets/pull_to_search.dart';
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key, this.animate = true});
 
+  static const String viewModePrefsKey = 'nook_home_view_mode';
+  static const String groupByPrefsKey = 'nook_home_group_by';
+  static const String cardDensityPrefsKey = 'nook_home_card_density';
+
   final bool animate;
 
   @override
@@ -65,10 +70,51 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   NoteSortOrder _sortOrder = NoteSortOrder.updatedDesc;
   HomeViewMode _viewMode = HomeViewMode.masonry;
   HomeGroupBy _groupBy = HomeGroupBy.none;
+  HomeCardDensity _cardDensity = HomeCardDensity.medium;
   final Set<String> _animatedNoteIds = {};
   bool _isSelectionMode = false;
   final Set<String> _selectedNoteIds = {};
   String _lastWidgetSyncSignature = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLayoutPreferences();
+  }
+
+  Future<void> _loadLayoutPreferences() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final viewRaw = prefs.getString(HomeScreen.viewModePrefsKey);
+      final groupRaw = prefs.getString(HomeScreen.groupByPrefsKey);
+      final densityRaw = prefs.getString(HomeScreen.cardDensityPrefsKey);
+      final view =
+          HomeViewMode.values.where((m) => m.name == viewRaw).firstOrNull;
+      final group =
+          HomeGroupBy.values.where((g) => g.name == groupRaw).firstOrNull;
+      final density =
+          HomeCardDensity.values.where((d) => d.name == densityRaw).firstOrNull;
+      if (!mounted) return;
+      if (view != null || group != null || density != null) {
+        setState(() {
+          if (view != null) _viewMode = view;
+          if (group != null) _groupBy = group;
+          if (density != null) _cardDensity = density;
+        });
+      }
+    } catch (_) {
+      // SharedPreferences may be unmocked in isolated widget tests.
+    }
+  }
+
+  Future<void> _savePref(String key, String value) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(key, value);
+    } catch (_) {
+      // Ignore when SharedPreferences is unavailable.
+    }
+  }
 
   void _toggleSelection(String noteId) {
     HapticFeedback.selectionClick();
@@ -260,9 +306,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               ),
               data: (notes) {
                 final sig = notes
-                    .where((n) => !n.deleted && !n.archived && !n.locked)
+                    .where((n) => !n.deleted && !n.archived)
                     .map((n) =>
-                        '${n.id}:${n.title}:${n.pinned}:${n.updatedAt.millisecondsSinceEpoch}')
+                        '${n.id}:${n.title}:${n.pinned}:${n.locked}:${n.colorSeed}:${n.updatedAt.millisecondsSinceEpoch}')
                     .join('|');
                 if (sig != _lastWidgetSyncSignature) {
                   _lastWidgetSyncSignature = sig;
@@ -596,10 +642,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         context,
                         currentViewMode: _viewMode,
                         currentGroupBy: _groupBy,
-                        onViewModeChanged: (mode) =>
-                            setState(() => _viewMode = mode),
-                        onGroupByChanged: (group) =>
-                            setState(() => _groupBy = group),
+                        currentCardDensity: _cardDensity,
+                        onViewModeChanged: (mode) {
+                          setState(() => _viewMode = mode);
+                          unawaited(_savePref(
+                              HomeScreen.viewModePrefsKey, mode.name));
+                        },
+                        onGroupByChanged: (group) {
+                          setState(() => _groupBy = group);
+                          unawaited(_savePref(
+                              HomeScreen.groupByPrefsKey, group.name));
+                        },
+                        onCardDensityChanged: (density) {
+                          setState(() => _cardDensity = density);
+                          unawaited(_savePref(
+                              HomeScreen.cardDensityPrefsKey, density.name));
+                        },
                       );
                     },
                   ),
@@ -924,6 +982,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     if (note.pinned) {
       card = NoteBannerCard(
         note: note,
+        density: _cardDensity,
         onTap: _isSelectionMode
             ? () => _toggleSelection(note.id)
             : () => _openNote(note.id),
@@ -934,6 +993,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     } else if (note.type == NoteType.doodle || note.type == NoteType.mixed) {
       card = NoteDoodleCard(
         note: note,
+        density: _cardDensity,
         onTap: _isSelectionMode
             ? () => _toggleSelection(note.id)
             : () => _openNote(note.id),
@@ -944,6 +1004,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     } else {
       card = NoteMinimalCard(
         note: note,
+        density: _cardDensity,
         onTap: _isSelectionMode
             ? () => _toggleSelection(note.id)
             : () => _openNote(note.id),

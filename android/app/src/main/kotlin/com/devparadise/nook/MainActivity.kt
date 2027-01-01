@@ -26,6 +26,20 @@ import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import com.devparadise.nook.widget.NookCaptureDockWidget
+import com.devparadise.nook.widget.NookCaptureDockWidgetReceiver
+import com.devparadise.nook.widget.NookPosterWidget
+import com.devparadise.nook.widget.NookPosterWidgetReceiver
+import com.devparadise.nook.widget.NookRemindersWidget
+import com.devparadise.nook.widget.NookRemindersWidgetReceiver
+import com.devparadise.nook.widget.NookShelfWidget
+import com.devparadise.nook.widget.NookShelfWidgetReceiver
+import com.devparadise.nook.widget.NookTodayWidget
+import com.devparadise.nook.widget.NookTodayWidgetReceiver
+import com.devparadise.nook.widget.WidgetSnapshotStore
 
 class MainActivity : FlutterFragmentActivity() {
     private val WINDOW_CHANNEL = "com.nook/window_manager"
@@ -36,6 +50,7 @@ class MainActivity : FlutterFragmentActivity() {
     private val INTENTS_CHANNEL = "com.nook/intents"
     private val INTENTS_EVENTS = "com.nook/intents/events"
     private val WIDGETS_CHANNEL = "com.nook/widgets"
+    private val WIDGET_SNAPSHOT_CHANNEL = "com.nook/widget_snapshot"
     private val REQUEST_CODE_NEARBY = 1001
 
     private companion object {
@@ -96,9 +111,13 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                     val name = call.argument<String>("provider")
                     val cls: Class<*> = when (name) {
-                        "NookQuickCaptureWidgetProvider" -> NookQuickCaptureWidgetProvider::class.java
-                        "NookRemindersWidgetProvider" -> NookRemindersWidgetProvider::class.java
-                        else -> NookWidgetProvider::class.java
+                        "NookQuickCaptureWidgetProvider",
+                        "NookCaptureDockWidgetReceiver" -> NookCaptureDockWidgetReceiver::class.java
+                        "NookRemindersWidgetProvider",
+                        "NookRemindersWidgetReceiver" -> NookRemindersWidgetReceiver::class.java
+                        "NookShelfWidgetReceiver" -> NookShelfWidgetReceiver::class.java
+                        "NookTodayWidgetReceiver" -> NookTodayWidgetReceiver::class.java
+                        else -> NookPosterWidgetReceiver::class.java
                     }
                     val manager = AppWidgetManager.getInstance(this)
                     if (!manager.isRequestPinAppWidgetSupported) {
@@ -107,6 +126,34 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                     val ok = manager.requestPinAppWidget(ComponentName(this, cls), null, null)
                     result.success(ok)
+                }
+                else -> result.notImplemented()
+            }
+        }
+
+        // Encrypted Glance widget snapshot channel.
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            WIDGET_SNAPSHOT_CHANNEL,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "write" -> {
+                    val payload = call.arguments as? String
+                    if (payload == null) {
+                        result.error("INVALID_ARGS", "Expected JSON string payload", null)
+                        return@setMethodCallHandler
+                    }
+                    CoroutineScope(Dispatchers.IO).launch {
+                        runCatching {
+                            WidgetSnapshotStore.write(applicationContext, payload)
+                            NookPosterWidget.refreshAll(applicationContext)
+                            NookCaptureDockWidget.refreshAll(applicationContext)
+                            NookRemindersWidget.refreshAll(applicationContext)
+                            NookShelfWidget.refreshAll(applicationContext)
+                            NookTodayWidget.refreshAll(applicationContext)
+                        }
+                    }
+                    result.success(true)
                 }
                 else -> result.notImplemented()
             }

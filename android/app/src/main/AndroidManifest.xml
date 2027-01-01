@@ -98,52 +98,82 @@
                 android:resource="@style/NookCaptureTheme" />
         </activity>
 
-        <!-- Home screen pinned notes + quick capture widget -->
+        <!-- Nook Poster Glance Widget -->
         <receiver
-            android:name=".NookWidgetProvider"
-            android:exported="true">
+            android:name=".widget.NookPosterWidgetReceiver"
+            android:label="@string/nook_poster_widget_label"
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/nook_widget_info" />
+                android:resource="@xml/nook_poster_widget_info" />
         </receiver>
 
-        <!-- Widget configuration: pick the note shown on the home screen -->
+        <!-- Native Compose widget configuration activity -->
         <activity
-            android:name=".NookWidgetConfigActivity"
+            android:name=".widget.NookPosterConfigActivity"
             android:exported="true"
-            android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+            android:theme="@android:style/Theme.Material.Light.NoActionBar">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
 
-        <!-- Compact 4x1 Quick Capture Strip widget -->
+        <!-- Capture Dock Glance Widget -->
         <receiver
-            android:name=".NookQuickCaptureWidgetProvider"
-            android:label="@string/nook_qc_widget_label"
-            android:exported="true">
+            android:name=".widget.NookCaptureDockWidgetReceiver"
+            android:label="@string/nook_dock_widget_label"
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/nook_quick_capture_widget_info" />
+                android:resource="@xml/nook_capture_dock_widget_info" />
         </receiver>
 
-        <!-- Upcoming Reminders & Vault Stats widget -->
+        <!-- Reminders Glance Widget & exact-alarm refresh receiver -->
         <receiver
-            android:name=".NookRemindersWidgetProvider"
+            android:name=".widget.NookRemindersWidgetReceiver"
             android:label="@string/nook_reminders_widget_title"
-            android:exported="true">
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/nook_reminders_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.NookRemindersAlarmReceiver"
+            android:exported="false" />
+
+        <!-- Shelf Glance Widget -->
+        <receiver
+            android:name=".widget.NookShelfWidgetReceiver"
+            android:label="@string/nook_shelf_widget_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/nook_shelf_widget_info" />
+        </receiver>
+
+        <!-- Today Glance Widget -->
+        <receiver
+            android:name=".widget.NookTodayWidgetReceiver"
+            android:label="@string/nook_today_widget_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/nook_today_widget_info" />
         </receiver>
 
         <!-- Quick-settings tile: capture a thought without opening the app -->

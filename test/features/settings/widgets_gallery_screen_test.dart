@@ -53,7 +53,21 @@ void main() {
     expect(find.text('Upcoming Reminders'), findsAtLeastNWidgets(1));
     expect(find.byType(RemindersWidgetPreview), findsOneWidget);
 
-    // Scroll to the "Add to Home Screen" button for Upcoming Reminders and tap it.
+    await tester.scrollUntilVisible(
+      find.text('Nook Shelf'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Nook Shelf'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Nook Today'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Nook Today'), findsOneWidget);
+
+    // Scroll to the "Add to Home Screen" button for Nook Today and tap it.
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
     await tester.pumpAndSettle();
     final addButtons = find.text('Add to Home Screen');
@@ -64,7 +78,7 @@ void main() {
 
     expect(
       fakeService.pinnedProviders,
-      contains(HomeWidgetService.androidRemindersProviderName),
+      contains(HomeWidgetService.androidTodayProviderName),
     );
   });
 }
