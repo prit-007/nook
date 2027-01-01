@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:hugeicons/hugeicons.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/adaptive_breakpoints.dart';
 import '../../core/providers/database_provider.dart';
 import '../../core/providers/selection_providers.dart';
@@ -32,6 +33,9 @@ class NotebooksScreen extends ConsumerStatefulWidget {
     this.onCreateRegistered,
     this.viewMode,
   });
+
+  /// [SharedPreferences] key storing the selected [NotebookViewMode].
+  static const String viewModePrefsKey = 'nook_notebooks_view_mode';
 
   final bool embedded;
 
@@ -63,7 +67,33 @@ class _NotebooksScreenState extends ConsumerState<NotebooksScreen>
   void initState() {
     super.initState();
     widget.onCreateRegistered?.call(showCreateSheet);
+    _loadViewModePreference();
     _load();
+  }
+
+  Future<void> _loadViewModePreference() async {
+    if (widget.viewMode != null) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(NotebooksScreen.viewModePrefsKey);
+      final saved =
+          NotebookViewMode.values.where((m) => m.name == raw).firstOrNull;
+      if (saved != null && mounted && widget.viewMode == null) {
+        setState(() => _internalViewMode = saved);
+      }
+    } catch (_) {
+      // SharedPreferences may be unmocked in isolated widget tests.
+    }
+  }
+
+  Future<void> _setViewMode(NotebookViewMode mode) async {
+    setState(() => _internalViewMode = mode);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(NotebooksScreen.viewModePrefsKey, mode.name);
+    } catch (_) {
+      // Ignore when SharedPreferences is unavailable.
+    }
   }
 
   Future<void> _load() async {
@@ -214,12 +244,13 @@ class _NotebooksScreenState extends ConsumerState<NotebooksScreen>
                         : 'Browse hierarchy',
                     onPressed: () {
                       HapticFeedback.selectionClick();
-                      setState(() {
-                        _internalViewMode =
-                            _effectiveViewMode == NotebookViewMode.drillDown
-                                ? NotebookViewMode.grid
-                                : NotebookViewMode.drillDown;
-                      });
+                      unawaited(
+                        _setViewMode(
+                          _effectiveViewMode == NotebookViewMode.drillDown
+                              ? NotebookViewMode.grid
+                              : NotebookViewMode.drillDown,
+                        ),
+                      );
                     },
                   ),
                 IconButton(
@@ -234,12 +265,13 @@ class _NotebooksScreenState extends ConsumerState<NotebooksScreen>
                       : 'Switch to grid view',
                   onPressed: () {
                     HapticFeedback.selectionClick();
-                    setState(() {
-                      _internalViewMode =
-                          _effectiveViewMode == NotebookViewMode.grid
-                              ? NotebookViewMode.list
-                              : NotebookViewMode.grid;
-                    });
+                    unawaited(
+                      _setViewMode(
+                        _effectiveViewMode == NotebookViewMode.grid
+                            ? NotebookViewMode.list
+                            : NotebookViewMode.grid,
+                      ),
+                    );
                   },
                 ),
                 const SizedBox(width: 8),

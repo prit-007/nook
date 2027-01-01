@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Reminders (`NookRemindersWidget`):** Playfair Display day header, Canvas countdown rings, and `AlarmManager` exact-alarm refresh scheduling.
 - **Shelf (`NookShelfWidget`) & Today (`NookTodayWidget`):** `2×2` notebook cover mosaic (`nook://notebook/<id>` deep links) and a time-of-day greeting with a 7-day accent activity bar strip.
 - **Widgets Gallery:** Added interactive visual mockups and one-tap pinning for Shelf and Today alongside Poster, Capture Dock, and Reminders.
+### Bug Fixes
+- **No duplicate title in note card previews (#114):** Added `noteBodyPreview()` to strip the duplicated leading title line from `Note.plainText` across `NoteCard`, `NoteMinimalCard`, `NoteBannerCard`, and `ArchiveScreen`.
+- **Persist Notebooks layout preference (#111):** Saved and restored `NotebookViewMode` (`grid` / `list` / `drillDown`) in `SharedPreferences` (`nook_notebooks_view_mode`) across tab switches and app restarts.
 
 ## [1.1.3] - 2026-12-27
 
