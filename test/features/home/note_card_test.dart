@@ -138,7 +138,9 @@ void main() {
 
       expect(
           find.byWidgetPredicate((w) =>
-              w is HugeIcon && w.icon == HugeIcons.strokeRoundedDrawingMode),
+              w is HugeIcon &&
+              w.icon == HugeIcons.strokeRoundedDrawingMode &&
+              w.size == 16),
           findsOneWidget);
     });
 

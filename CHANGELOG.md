@@ -5,6 +5,12 @@ All notable changes to Nook are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Bug Fixes
+- **No duplicate title in note card previews (#114):** Added `noteBodyPreview()` to strip the duplicated leading title line from `Note.plainText` across `NoteCard`, `NoteMinimalCard`, `NoteBannerCard`, and `ArchiveScreen`.
+- **Persist Notebooks layout preference (#111):** Saved and restored `NotebookViewMode` (`grid` / `list` / `drillDown`) in `SharedPreferences` (`nook_notebooks_view_mode`) across tab switches and app restarts.
+
 ## [1.1.3] - 2026-12-27
 
 ### Bug Fixes

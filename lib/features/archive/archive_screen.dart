@@ -10,6 +10,7 @@ import '../../core/providers/database_provider.dart';
 import '../../core/widgets/safe_back_button.dart';
 import '../../data/database.dart';
 import '../../data/repositories/note_repository.dart';
+import '../home/models/note_preview.dart';
 
 /// Displays long-term archived notes (separate from the 30-day Trash Bin).
 class ArchiveScreen extends ConsumerStatefulWidget {
@@ -90,6 +91,7 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
                     separatorBuilder: (_, __) => const SizedBox(height: 8),
                     itemBuilder: (context, index) {
                       final note = _notes[index];
+                      final bodyPreview = noteBodyPreview(note);
                       return Card(
                         child: ListTile(
                           title: Text(
@@ -99,10 +101,10 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          subtitle: (note.plainText ?? '').trim().isEmpty
+                          subtitle: bodyPreview.isEmpty
                               ? null
                               : Text(
-                                  note.plainText!.trim(),
+                                  bodyPreview,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
