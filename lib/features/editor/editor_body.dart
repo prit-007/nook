@@ -315,6 +315,7 @@ class _EditorBodyState extends State<EditorBody> {
       characterShortcutEvents: [
         ...standardCharacterShortcutEvents,
         formatGreaterThanToQuote,
+        formatDoubleGreaterThanToCollapsible,
         formatBracketSpaceToUncheckedBox,
         formatBackquotesToCodeBlock,
         customSlashCommand(

@@ -12,7 +12,7 @@ import 'package:nook/data/repositories/notebook_repository.dart';
 import 'package:nook/data/repositories/tag_repository.dart';
 import 'package:nook/data/tables/notes.dart';
 
-import '../models/note_preview.dart';
+import '../models/home_view_mode.dart';
 import '../providers/note_card_metadata_provider.dart';
 import 'card_tag_pill.dart';
 import 'note_quick_actions_sheet.dart';
@@ -24,6 +24,8 @@ class NoteCard extends ConsumerStatefulWidget {
     this.onTap,
     this.heroTag,
     this.preloadedMetadata,
+    this.shrinkWrap = false,
+    this.density = HomeCardDensity.medium,
   });
 
   final Note note;
@@ -35,6 +37,13 @@ class NoteCard extends ConsumerStatefulWidget {
   /// Pre-loaded metadata to avoid per-card DB queries. When provided,
   /// the card skips its own async loading and uses this data directly.
   final NoteCardMetadata? preloadedMetadata;
+
+  /// When true (e.g. inside a masonry grid), the card sizes to its content
+  /// instead of expanding to fill a fixed aspect ratio.
+  final bool shrinkWrap;
+
+  /// Card padding / preview line density preset.
+  final HomeCardDensity density;
 
   @override
   ConsumerState<NoteCard> createState() => _NoteCardState();
@@ -154,40 +163,45 @@ class _NoteCardState extends ConsumerState<NoteCard> {
                   Padding(
                     padding: const EdgeInsets.all(14),
                     child: Column(
+                      mainAxisSize: widget.shrinkWrap
+                          ? MainAxisSize.min
+                          : MainAxisSize.max,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Flexible(
-                          fit: FlexFit.loose,
-                          child: Row(
-                            children: [
-                              _typeIcon(cardScheme),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(
-                                  widget.note.title.isNotEmpty
-                                      ? widget.note.title
-                                      : 'Untitled',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 14,
-                                    color: widget.note.locked
-                                        ? cardScheme.onSurface
-                                            .withValues(alpha: 0.3)
-                                        : cardScheme.onSurface,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                        Row(
+                          children: [
+                            _typeIcon(cardScheme),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                widget.note.title.isNotEmpty
+                                    ? widget.note.title
+                                    : 'Untitled',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14,
+                                  color: widget.note.locked
+                                      ? cardScheme.onSurface
+                                          .withValues(alpha: 0.3)
+                                      : cardScheme.onSurface,
                                 ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 8),
-                        Expanded(
-                          child: widget.note.locked
+                        if (widget.shrinkWrap)
+                          (widget.note.locked
                               ? _lockedPreview(cardScheme)
-                              : _contentPreview(cardScheme),
-                        ),
+                              : _contentPreview(cardScheme))
+                        else
+                          Expanded(
+                            child: widget.note.locked
+                                ? _lockedPreview(cardScheme)
+                                : _contentPreview(cardScheme),
+                          ),
                         if (_tags.isNotEmpty || _notebookName != null) ...[
                           const SizedBox(height: 8),
                           _metadataRow(cardScheme),
@@ -281,6 +295,9 @@ class _NoteCardState extends ConsumerState<NoteCard> {
 
     final text = noteBodyPreview(widget.note);
     if (text.isEmpty) {
+      if (widget.shrinkWrap) {
+        return const SizedBox.shrink();
+      }
       return Center(
         child: HugeIcon(
           icon: widget.note.type == NoteType.doodle
@@ -292,6 +309,12 @@ class _NoteCardState extends ConsumerState<NoteCard> {
       );
     }
 
+    final maxLines = switch (widget.density) {
+      HomeCardDensity.compact => 2,
+      HomeCardDensity.medium => 4,
+      HomeCardDensity.large => 7,
+    };
+
     return Text(
       text,
       style: TextStyle(
@@ -299,7 +322,7 @@ class _NoteCardState extends ConsumerState<NoteCard> {
         color: scheme.onSurface.withValues(alpha: 0.6),
         height: 1.4,
       ),
-      maxLines: 6,
+      maxLines: maxLines,
       overflow: TextOverflow.ellipsis,
     );
   }
