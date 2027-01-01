@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide Column, isNotNull, isNull;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 
@@ -160,36 +161,31 @@ class _TagDetailScreenState extends ConsumerState<TagDetailScreen> {
                       16,
                       DockSafeArea.bottomOf(context) + 16,
                     ),
-                    sliver: SliverGrid(
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        mainAxisSpacing: 14,
-                        crossAxisSpacing: 14,
-                        childAspectRatio: 0.78, // Matching elegant layout
-                      ),
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final card = NoteCard(
-                            key: ValueKey(_notes[index].id),
-                            note: _notes[index],
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              context.push('/note/${_notes[index].id}');
-                            },
-                          );
-                          if (reduceMotion) return card;
-                          return ParallaxCard(
-                            child: MaskedReveal(
-                              delay: Duration(
-                                milliseconds: (index * 60).clamp(0, 450),
-                              ),
-                              child: card,
+                    sliver: SliverMasonryGrid.count(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 14,
+                      crossAxisSpacing: 14,
+                      childCount: _notes.length,
+                      itemBuilder: (context, index) {
+                        final card = NoteCard(
+                          key: ValueKey(_notes[index].id),
+                          note: _notes[index],
+                          shrinkWrap: true,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            context.push('/note/${_notes[index].id}');
+                          },
+                        );
+                        if (reduceMotion) return card;
+                        return ParallaxCard(
+                          child: MaskedReveal(
+                            delay: Duration(
+                              milliseconds: (index * 60).clamp(0, 450),
                             ),
-                          );
-                        },
-                        childCount: _notes.length,
-                      ),
+                            child: card,
+                          ),
+                        );
+                      },
                     ),
                   ),
                 const SliverToBoxAdapter(child: SizedBox(height: 16)),

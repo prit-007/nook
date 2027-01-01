@@ -5,6 +5,12 @@ All notable changes to Nook are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Collapsible / Toggle lists (#112):** Updated `CollapsibleBlockComponentWidget` with `NestedBlockComponentStatefulWidgetMixin` to render and toggle indented child blocks with a collapsed child-count badge, added **Toggle list** to the mobile Blocks menu and `/` slash menu, and added the `>> ` markdown shortcut.
+- **Dynamic masonry card heights & Card size presets (#115):** Removed fixed `220px` banner heights and double margins on Home cards, converted Notebook/Tag/Search note grids to `MasonryGridView` / `SliverMasonryGrid` with `NoteCard(shrinkWrap: true)`, and added persisted **Compact / Medium / Large** card size presets in **View options**.
+
 ## [1.1.3] - 2026-12-27
 
 ### Bug Fixes

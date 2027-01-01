@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide Column, isNotNull, isNull;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:hugeicons/hugeicons.dart';
@@ -161,23 +162,21 @@ class _NotebookDetailScreenState extends ConsumerState<NotebookDetailScreen> {
                   subtitle: 'Create a note and assign it here.',
                   animate: false,
                 )
-              : GridView.builder(
+              : MasonryGridView.count(
                   padding: EdgeInsets.fromLTRB(
                     16,
                     16,
                     16,
                     DockSafeArea.bottomOf(context) + 16,
                   ),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 14,
-                    crossAxisSpacing: 14,
-                    childAspectRatio: 0.78,
-                  ),
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 14,
+                  crossAxisSpacing: 14,
                   itemCount: _notes.length,
                   itemBuilder: (context, index) {
                     final card = NoteCard(
                       note: _notes[index],
+                      shrinkWrap: true,
                       onTap: () => context.push('/note/${_notes[index].id}'),
                     );
                     if (reduceMotion) return card;

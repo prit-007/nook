@@ -11,6 +11,7 @@ import '../../../data/repositories/checklist_item_repository.dart';
 import '../../../data/repositories/notebook_repository.dart';
 import '../../../data/repositories/tag_repository.dart';
 import '../../../data/tables/notes.dart';
+import '../models/home_view_mode.dart';
 import '../providers/note_card_metadata_provider.dart';
 import 'card_tag_pill.dart';
 import 'note_quick_actions_sheet.dart';
@@ -23,6 +24,7 @@ class NoteMinimalCard extends ConsumerStatefulWidget {
     this.onLongPress,
     this.onSelectNote,
     this.preloadedMetadata,
+    this.density = HomeCardDensity.medium,
   });
 
   final Note note;
@@ -30,6 +32,7 @@ class NoteMinimalCard extends ConsumerStatefulWidget {
   final VoidCallback? onLongPress;
   final VoidCallback? onSelectNote;
   final NoteCardMetadata? preloadedMetadata;
+  final HomeCardDensity density;
 
   @override
   ConsumerState<NoteMinimalCard> createState() => _NoteMinimalCardState();
@@ -113,6 +116,27 @@ class _NoteMinimalCardState extends ConsumerState<NoteMinimalCard> {
     final hasColorSeed =
         widget.note.colorSeed != null && widget.note.colorSeed!.isNotEmpty;
 
+    final cardPadding = switch (widget.density) {
+      HomeCardDensity.compact => 14.0,
+      HomeCardDensity.medium => 16.0,
+      HomeCardDensity.large => 22.0,
+    };
+    final cardRadius = switch (widget.density) {
+      HomeCardDensity.compact => 20.0,
+      HomeCardDensity.medium => 22.0,
+      HomeCardDensity.large => 26.0,
+    };
+    final headerGap = switch (widget.density) {
+      HomeCardDensity.compact => 6.0,
+      HomeCardDensity.medium => 8.0,
+      HomeCardDensity.large => 12.0,
+    };
+    final previewMaxLines = switch (widget.density) {
+      HomeCardDensity.compact => 2,
+      HomeCardDensity.medium => 4,
+      HomeCardDensity.large => 7,
+    };
+
     return GestureDetector(
       onTapDown: (_) => setState(() => _isPressed = true),
       onTapUp: (_) => setState(() => _isPressed = false),
@@ -136,11 +160,10 @@ class _NoteMinimalCardState extends ConsumerState<NoteMinimalCard> {
           child: Material(
             color: Colors.transparent,
             child: Container(
-              margin: const EdgeInsets.only(bottom: 16),
-              padding: const EdgeInsets.all(22),
+              padding: EdgeInsets.all(cardPadding),
               decoration: BoxDecoration(
                 color: cardScheme.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(26),
+                borderRadius: BorderRadius.circular(cardRadius),
               ),
               child: Stack(
                 children: [
@@ -150,11 +173,12 @@ class _NoteMinimalCardState extends ConsumerState<NoteMinimalCard> {
                         decoration: BoxDecoration(
                           color: cardScheme.primaryContainer
                               .withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(26),
+                          borderRadius: BorderRadius.circular(cardRadius),
                         ),
                       ),
                     ),
                   Column(
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
@@ -193,7 +217,7 @@ class _NoteMinimalCardState extends ConsumerState<NoteMinimalCard> {
                             ),
                         ],
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: headerGap),
                       if (widget.note.locked)
                         _lockedPreview(cardScheme)
                       else ...[
@@ -213,7 +237,9 @@ class _NoteMinimalCardState extends ConsumerState<NoteMinimalCard> {
                         if (widget.note.type == NoteType.checklist) ...[
                           const SizedBox(height: 8),
                           _checklistPreview(cardScheme),
-                        ] else ...[
+                        ] else if ((widget.note.plainText ?? '')
+                            .trim()
+                            .isNotEmpty) ...[
                           const SizedBox(height: 4),
                           Text(
                             widget.note.plainText ?? '',
@@ -224,7 +250,7 @@ class _NoteMinimalCardState extends ConsumerState<NoteMinimalCard> {
                               color:
                                   cardScheme.onSurface.withValues(alpha: 0.7),
                             ),
-                            maxLines: 4,
+                            maxLines: previewMaxLines,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ],

@@ -21,3 +21,15 @@ enum HomeGroupBy {
   /// Grouped by relative date buckets (Today, Yesterday, This week, Older).
   date,
 }
+
+/// Card size / density presets for note cards on Home and collection grids.
+enum HomeCardDensity {
+  /// Tighter padding and 2-line preview so many notes fit on screen.
+  compact,
+
+  /// Balanced default density with 4-line preview.
+  medium,
+
+  /// Spacious editorial padding with 7-line preview.
+  large,
+}

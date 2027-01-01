@@ -256,9 +256,12 @@ List<SelectionMenuItem> buildNookSlashMenuItems({
         isSelected: isSelected,
         style: style,
       ),
-      keywords: ['collapsible', 'toggle', 'accordion', 'details'],
+      keywords: ['collapsible', 'toggle', 'accordion', 'details', 'list'],
       handler: (editorState, _, __) {
-        insertNodeAfterSelection(editorState, collapsibleNode());
+        insertNodeAfterSelection(
+          editorState,
+          collapsibleNode(children: [paragraphNode()]),
+        );
       },
     ),
     tableMenuItem,
@@ -401,6 +404,12 @@ class NookBlocksMenuState extends State<NookBlocksMenu> {
       type: QuoteBlockKeys.type,
       level: null,
     ),
+    (
+      icon: AFMobileIcons.bulletedList,
+      label: 'Toggle list',
+      type: CollapsibleBlockKeys.type,
+      level: null,
+    ),
   ];
 
   @override
@@ -415,10 +424,16 @@ class NookBlocksMenuState extends State<NookBlocksMenu> {
               node?.attributes[HeadingBlockKeys.level] == item.level);
 
       return MobileToolbarItemMenuBtn(
-        icon: AFMobileIcon(
-          afMobileIcons: item.icon,
-          color: MobileToolbarTheme.of(context).iconColor,
-        ),
+        icon: item.type == CollapsibleBlockKeys.type
+            ? HugeIcon(
+                icon: HugeIcons.strokeRoundedArrowDown01,
+                size: 18,
+                color: MobileToolbarTheme.of(context).iconColor,
+              )
+            : AFMobileIcon(
+                afMobileIcons: item.icon,
+                color: MobileToolbarTheme.of(context).iconColor,
+              ),
         label: Text(item.label),
         isSelected: isSelected,
         onPressed: () {
@@ -435,6 +450,8 @@ class NookBlocksMenuState extends State<NookBlocksMenu> {
                     TodoListBlockKeys.checked: false,
                   if (!isSelected && item.type == HeadingBlockKeys.type)
                     HeadingBlockKeys.level: item.level,
+                  if (!isSelected && item.type == CollapsibleBlockKeys.type)
+                    CollapsibleBlockKeys.collapsed: false,
                 },
               ),
               selectionExtraInfo: {
