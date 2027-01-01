@@ -8,6 +8,7 @@ import 'package:nook/data/database.dart';
 import 'package:nook/data/repositories/notebook_repository.dart';
 import 'package:nook/data/tables/notes.dart';
 import 'package:nook/features/notebooks/notebooks_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 AppDatabase createTestDb() => AppDatabase(NativeDatabase.memory());
 
@@ -391,5 +392,33 @@ void main() {
       (w) => w is Padding && w.padding == const EdgeInsets.only(left: 28.0),
     );
     expect(paddingFinder, findsOneWidget);
+  });
+
+  testWidgets('persists selected list/grid view mode across rebuilds (#111)',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await insertNotebook(name: 'Work');
+    await insertNotebook(name: 'Personal');
+
+    await tester.pumpWidget(buildScreen());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GridView), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Switch to list view'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ListView), findsOneWidget);
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(NotebooksScreen.viewModePrefsKey), 'list');
+
+    // Unmount and mount a fresh NotebooksScreen -> restores ListView.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await tester.pumpWidget(buildScreen());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ListView), findsOneWidget);
+    expect(find.byType(GridView), findsNothing);
   });
 }

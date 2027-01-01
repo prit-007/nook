@@ -12,6 +12,7 @@ import '../../../data/repositories/notebook_repository.dart';
 import '../../../data/repositories/tag_repository.dart';
 import '../../../data/tables/notes.dart';
 import '../models/home_view_mode.dart';
+import '../models/note_preview.dart';
 import '../providers/note_card_metadata_provider.dart';
 import 'card_tag_pill.dart';
 import 'note_quick_actions_sheet.dart';
@@ -237,21 +238,29 @@ class _NoteMinimalCardState extends ConsumerState<NoteMinimalCard> {
                         if (widget.note.type == NoteType.checklist) ...[
                           const SizedBox(height: 8),
                           _checklistPreview(cardScheme),
-                        ] else if ((widget.note.plainText ?? '')
-                            .trim()
-                            .isNotEmpty) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            widget.note.plainText ?? '',
-                            style: TextStyle(
-                              fontSize: 14,
-                              height: 1.45,
-                              fontWeight: FontWeight.w400,
-                              color:
-                                  cardScheme.onSurface.withValues(alpha: 0.7),
-                            ),
-                            maxLines: previewMaxLines,
-                            overflow: TextOverflow.ellipsis,
+                        ] else ...[
+                          Builder(
+                            builder: (_) {
+                              final bodyPreview = noteBodyPreview(widget.note);
+                              if (bodyPreview.isEmpty) {
+                                return const SizedBox.shrink();
+                              }
+                              return Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Text(
+                                  bodyPreview,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    height: 1.45,
+                                    fontWeight: FontWeight.w400,
+                                    color: cardScheme.onSurface
+                                        .withValues(alpha: 0.7),
+                                  ),
+                                  maxLines: previewMaxLines,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              );
+                            },
                           ),
                         ],
                       ],

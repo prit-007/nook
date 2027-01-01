@@ -13,6 +13,7 @@ import 'package:nook/data/repositories/tag_repository.dart';
 import 'package:nook/data/tables/notes.dart';
 
 import '../models/home_view_mode.dart';
+import '../models/note_preview.dart';
 import '../providers/note_card_metadata_provider.dart';
 import 'card_tag_pill.dart';
 import 'note_quick_actions_sheet.dart';
@@ -293,7 +294,7 @@ class _NoteCardState extends ConsumerState<NoteCard> {
       return _checklistPreview(scheme);
     }
 
-    final text = widget.note.plainText ?? widget.note.title;
+    final text = noteBodyPreview(widget.note);
     if (text.isEmpty) {
       if (widget.shrinkWrap) {
         return const SizedBox.shrink();
